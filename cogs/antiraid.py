@@ -35,8 +35,8 @@ def is_auto_punish_enabled(value: str | None = None) -> bool:
     }
 
 
-# Destructive actions are opt-in. Enable explicitly only after testing permissions
-# and role hierarchy on a separate Discord server.
+# Опасные действия отключены по умолчанию. Включайте их только после проверки прав
+# и иерархии ролей на отдельном тестовом сервере Discord.
 ANTIRAID_AUTO_PUNISH = is_auto_punish_enabled()
 
 BACKUP_FORMAT_VERSION = 2
@@ -69,8 +69,8 @@ def validate_backup_document(document, expected_guild_id: int) -> tuple[bool, st
         if not isinstance(document.get(key), list):
             return False, f"поле «{key}» отсутствует или имеет неверный формат"
 
-    # Only files with no version marker are legacy. An explicit downgrade
-    # must never bypass the integrity check for a versioned backup.
+    # Устаревшими считаются только резервные копии без отметки версии. Явное понижение
+    # версии не должно обходить проверку целостности резервной копии с указанной версией.
     if "format_version" not in document:
         if "integrity" in document:
             return False, "у бэкапа есть контрольная сумма, но отсутствует версия формата"
@@ -235,7 +235,7 @@ class AntiRaid(commands.Cog):
     # ---------- ОСНОВНАЯ ЛОГИКА ----------
     async def handle_action(self, action_type: str, guild: disnake.Guild, actor, observed_at: float | None = None):
         config = self.config.get(action_type)
-        # Bot accounts can be attackers too; only ignore missing actors and Fluffy itself.
+        # Бот-аккаунт тоже может быть источником атаки; пропускаем только неизвестного инициатора и самого Fluffy.
         if actor is None or (guild.me and getattr(actor, "id", None) == guild.me.id):
             return
         if not config or config.get("limit", 0) == 0:
@@ -257,8 +257,8 @@ class AntiRaid(commands.Cog):
         if actor is None or (guild.me and getattr(actor, "id", None) == guild.me.id):
             return
 
-        # Audit-log entries often expose User instead of Member; resolve the member
-        # before choosing kick vs ban, so ordinary members are not banned by mistake.
+        # В журнале аудита вместо Member часто приходит User; сначала получаем участника
+        # и только потом выбираем кик или бан, чтобы случайно не забанить обычного участника.
         member = actor if isinstance(actor, disnake.Member) else guild.get_member(actor.id)
         if member is None and isinstance(actor, disnake.User):
             try:
@@ -414,7 +414,7 @@ class AntiRaid(commands.Cog):
             files.sort(reverse=True)
             имя_файла = files[0]
 
-        # Only allow backups created for this guild; reject traversal and arbitrary file paths.
+        # Принимаем только резервные копии этого сервера и отклоняем обход каталогов и произвольные пути.
         prefix = f"backup_{guild.id}_"
         if os.path.basename(имя_файла) != имя_файла or not имя_файла.startswith(prefix) or not имя_файла.endswith(".json"):
             await inter.edit_original_response(content="❌ Допускаются только файлы бэкапа этого сервера.")
@@ -674,7 +674,7 @@ class AntiRaid(commands.Cog):
             )
             return
 
-        # Apply the new mode only after SQLite confirms the setting was committed.
+        # Применяем новый режим только после подтверждения, что SQLite сохранила настройку.
         self.auto_punish_enabled = включить
         try:
             await log_event(

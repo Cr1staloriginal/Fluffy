@@ -367,9 +367,9 @@ class TemporaryVoiceRooms(commands.Cog):
                     existing = await cursor.fetchone()
             if existing:
                 existing_room = member.guild.get_channel(existing[0])
-                # Reuse an active room only when the member is arriving from somewhere else.
-                # If they are leaving their own room for the lobby, let the normal
-                # cleanup/ownership-transfer logic below process the old channel.
+                # Используем существующую комнату повторно, только если участник пришёл из другого канала.
+                # Если участник выходит из своей комнаты в лобби, передаём старый канал обычной
+                # логике очистки и передачи владельца, расположенной ниже.
                 if (
                     isinstance(existing_room, disnake.VoiceChannel)
                     and (before.channel is None or before.channel.id != existing_room.id)
@@ -426,8 +426,8 @@ class TemporaryVoiceRooms(commands.Cog):
             ) as cursor:
                 row = await cursor.fetchone()
             if row is None:
-                # Clean up rooms created by the previous implementation, which
-                # did not persist their owner in SQLite.
+                # Удаляем комнаты, созданные предыдущей версией, в которой
+                # владелец не сохранялся в SQLite.
                 is_legacy_room = (
                     old_channel.name.startswith(self.prefix)
                     and (not self.category_id or old_channel.category_id == self.category_id)

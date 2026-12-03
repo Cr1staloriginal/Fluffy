@@ -86,7 +86,7 @@ async def main():
             "GUILD_ID не задан. Укажите ID сервера Fluffy Town в переменных окружения Bothost."
         )
 
-    # Register slash commands only in Fluffy Town, never globally.
+    # Регистрируем slash-команды только на сервере Fluffy Town, не глобально.
     bot = commands.InteractionBot(intents=intents, test_guilds=[GUILD_ID])
     setattr(bot, "log_dispatcher", LogDispatcher(bot))
 
