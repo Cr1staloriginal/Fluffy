@@ -72,8 +72,8 @@ class LogDispatcher:
         if category not in CATEGORY_ENV:
             logger.error("Unknown log category %r", category)
             return False
-        # An event-specific destination overrides the category destination.
-        # Existing callers remain compatible and continue using category routing.
+        # Если для события задан отдельный канал, он имеет приоритет над каналом категории.
+        # Старые вызовы продолжают работать через маршрутизацию по категориям.
         event_env = self._event_env_name(category, event)
         event_channel_id = int(os.getenv(event_env, "0") or 0) if event_env else 0
         channel_id = event_channel_id or self.channels.get(category, 0)
