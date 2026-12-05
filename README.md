@@ -6,7 +6,7 @@
 
 ## 📄 Лицензия
 
-Этот проект доступе под лицензией All Rights Reserved. Подробнее см. в файле [LICENSE](LICENSE).
+Этот проект доступен под лицензией All Rights Reserved. Подробнее см. в файле [LICENSE](LICENSE).
 
 ---
 
