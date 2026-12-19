@@ -22,8 +22,8 @@ class Activity(commands.Cog):
         logger.info("[Activity] Ког загружен")
 
     async def cog_load(self):
-        # A process restart breaks the continuity of active voice sessions.
-        # Clear stale start timestamps so offline time is never credited.
+        # После перезапуска процесса нельзя достоверно восстановить длительность активных голосовых сессий.
+        # Сбрасываем старые отметки начала, чтобы время простоя не засчитывалось.
         async with aiosqlite.connect(str(DB_PATH)) as db:
             await db.execute("UPDATE users SET voice_join_time = NULL WHERE voice_join_time IS NOT NULL")
             await db.commit()
@@ -69,7 +69,7 @@ class Activity(commands.Cog):
 
     @commands.Cog.listener()
     async def on_member_remove(self, member: disnake.Member):
-        # A member leaving while connected must not leave a stale voice timer.
+        # Если участник вышел с сервера, его таймер голосовой активности нужно очистить.
         await set_voice_join_time(member.id, None)
 
     @commands.Cog.listener()

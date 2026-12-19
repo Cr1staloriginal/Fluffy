@@ -150,7 +150,7 @@ class AutoMessages(commands.Cog):
 
 
     async def cog_load(self) -> None:
-        # SQLite overrides environment defaults for settings changed through slash commands.
+        # Если настройка изменена slash-командой, значение из SQLite имеет приоритет над переменной окружения.
         saved_channel = await get_setting("auto_message_channel_id")
         saved_interval = await get_setting("auto_message_interval")
         if saved_channel is not None:

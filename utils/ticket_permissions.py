@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-# Include common moderation and administration capabilities. This avoids relying
-# on role names and automatically covers newly-created staff roles.
+# Учитываем основные права модерации и администрирования: так не приходится
+# полагаться на названия ролей, а новые роли персонала подходят автоматически.
 STAFF_PERMISSION_FLAGS = (
     "administrator",
     "manage_guild",

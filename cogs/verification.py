@@ -287,7 +287,7 @@ class Verification(commands.Cog):
 
     @commands.Cog.listener()
     async def on_interaction(self, interaction: disnake.Interaction):
-        # Application-command and modal interactions do not expose a message component.
+        # Взаимодействия со slash-командами и модальными окнами не содержат компонент исходного сообщения.
         component = getattr(interaction, "component", None)
         if component and component.custom_id == "open_verification_modal":
             await interaction.response.send_modal(VerificationModal())

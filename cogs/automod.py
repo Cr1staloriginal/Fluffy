@@ -11,7 +11,7 @@ from database import add_warn
 # ---------------------- ИГНОРИРУЕМЫЕ КАНАЛЫ ----------------------
 # Игнорируемые по ID (точное совпадение)
 IGNORED_CHANNEL_IDS = {1473318583089234022, 1473324895546114324, 1473323793517772853, 1473324108791152794, 1473336508835434707, 1473333063760089149, 1473333954059964418, 1518685822268997744, 1436317914386010195}
-# Optional channel-name exclusions. Keep empty unless explicitly configured.
+# Дополнительные исключения по названиям каналов. По умолчанию список пуст.
 IGNORED_CHANNEL_NAMES: tuple[str, ...] = ()
 
 
@@ -55,7 +55,7 @@ def domain_matches(host: str, domain: str) -> bool:
     """Match a hostname against a domain without accepting lookalike suffixes."""
     host = (host or "").casefold().rstrip(".")
     domain = (domain or "").casefold().strip().rstrip(".")
-    # Entries containing paths are not hostnames and must never match here.
+    # Значения с путями не являются доменами, поэтому не должны совпадать с этим фильтром.
     if not host or not domain or "/" in domain:
         return False
     return host == domain or host.endswith("." + domain)
@@ -200,7 +200,7 @@ def _load_words(path: str, builtins: list[str], fallback_path: str | None = None
                 )
             break
         except OSError:
-            # Keep built-ins active if an optional file cannot be read.
+            # Встроенные списки остаются активными, даже если дополнительный файл не удалось прочитать.
             continue
     return list(dict.fromkeys(entries))
 
@@ -246,9 +246,9 @@ class AutoMod(commands.Cog):
         self.user_messages = defaultdict(list)
         self.allowlist_domains = [
             "youtube.com", "youtu.be", "discord.com", "discord.gg",
-            # Official Discord media hosts (attachments, embeds and proxied images).
+            # Официальные домены Discord для медиафайлов, вложений и встроенных изображений.
             "cdn.discordapp.com", "media.discordapp.net", "images-ext-1.discordapp.net",
-            # Common GIF providers.
+            # Популярные сервисы с GIF-анимациями.
             "tenor.com", "giphy.com", "klipy.com",
             "github.com", "gitlab.com", "stackoverflow.com",
             "wikipedia.org", "ru.wikipedia.org", "google.com"
@@ -365,7 +365,7 @@ class AutoMod(commands.Cog):
                 elif is_scam_domain(host, self.scam_domains):
                     violation = f'Сокращённая или подозрительная ссылка: {host}'
                 elif is_gif_url(url):
-                    # Direct GIF files are allowed from any host; scam domains stay blocked above.
+                    # Прямые GIF-файлы разрешены с любых доменов, но подозрительные домены по-прежнему блокируются выше.
                     continue
                 elif not is_allowed_domain(host, self.allowlist_domains):
                     violation = f'Ссылка с неразрешённого домена: {host}'

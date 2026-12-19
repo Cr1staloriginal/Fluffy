@@ -19,8 +19,8 @@ def _value(value, limit=1000):
     if not text:
         return "*пусто*"
 
-    # Discord rejects Embed fields longer than 1024 characters. Keep a margin
-    # for a visible truncation marker and defend callers passing oversized limits.
+    # Discord не принимает поля Embed длиннее 1024 символов. Оставляем запас
+    # для пометки об обрезке и дополнительно ограничиваем слишком большие значения.
     safe_limit = max(1, min(int(limit), 1000))
     if len(text) <= safe_limit:
         return text
@@ -29,7 +29,7 @@ def _value(value, limit=1000):
 
 class Logs(commands.Cog):
     def __init__(self, bot: commands.InteractionBot):
-        # log_dispatcher is added dynamically to the bot during application setup.
+        # log_dispatcher добавляется в объект бота во время запуска приложения.
         self.bot: Any = bot
 
     async def _actor(self, guild, action, target_id):
@@ -138,7 +138,7 @@ class Logs(commands.Cog):
 
     @commands.Cog.listener()
     async def on_raw_message_delete(self, payload):
-        # Cached deletes are already handled by on_message_delete with full content.
+        # Удаления из кэша уже обрабатываются через on_message_delete с полным содержимым.
         if payload.guild_id is None or payload.cached_message is not None:
             return
         channel = self.bot.get_channel(payload.channel_id)

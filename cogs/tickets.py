@@ -75,7 +75,7 @@ class TicketModal(disnake.ui.Modal):
             await interaction.edit_original_response(content="❌ Не удалось определить сервер или автора обращения.")
             return
 
-        # Prevent duplicate open tickets while allowing a new request after closure.
+        # Не допускаем повторного открытия тикета, но разрешаем создать новый после закрытия.
         for existing in guild.text_channels:
             metadata = parse_ticket_topic(existing.topic)
             if (
@@ -228,7 +228,7 @@ class CloseTicketButton(disnake.ui.View):
 
         metadata = parse_ticket_topic(inter.channel.topic)
         if not metadata:
-            # Keep tickets created before this update manageable as well.
+            # Сохраняем возможность управлять тикетами, созданными до этого обновления.
             metadata = {
                 "creator": str(self.creator_id or 0),
                 "category": "Общий вопрос",

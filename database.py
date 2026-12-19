@@ -14,7 +14,7 @@ if not DB_PATH.is_absolute():
 async def init_db() -> None:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     async with aiosqlite.connect(str(DB_PATH)) as db:
-        # WAL improves read/write concurrency for the bot's many short-lived connections.
+        # Режим WAL повышает параллельность чтения и записи при большом количестве коротких подключений бота.
         await db.execute("PRAGMA journal_mode=WAL")
         await db.execute("PRAGMA synchronous=NORMAL")
         await db.execute("PRAGMA busy_timeout=5000")
@@ -113,7 +113,7 @@ async def init_db() -> None:
                 source_ref TEXT UNIQUE
             )
         """)
-        # Import pre-existing warnings once so the new case history is useful immediately.
+        # Один раз переносим существующие предупреждения, чтобы история модерации сразу содержала старые записи.
         legacy_guild_id = int(os.getenv("GUILD_ID", "0") or 0)
         await db.execute(
             """INSERT OR IGNORE INTO moderation_cases
@@ -160,7 +160,7 @@ async def init_db() -> None:
                 PRIMARY KEY (suggestion_id, user_id)
             )
         """)
-        # Per-server configuration; keys are isolated by guild_id.
+        # Настройки отдельных серверов: данные разделяются по guild_id.
         await db.execute("""
             CREATE TABLE IF NOT EXISTS guild_settings (
                 guild_id INTEGER NOT NULL,
@@ -182,7 +182,7 @@ async def init_db() -> None:
             )
         """)
 
-        # Index frequently-filtered columns without changing existing records.
+        # Индексы ускоряют частые фильтры и не затрагивают существующие записи.
         await db.execute("CREATE INDEX IF NOT EXISTS idx_warns_user_date ON warns(user_id, date DESC)")
         await db.execute("CREATE INDEX IF NOT EXISTS idx_moderation_cases_target_date ON moderation_cases(guild_id, target_id, created_at DESC)")
         await db.execute("CREATE INDEX IF NOT EXISTS idx_moderation_cases_moderator_date ON moderation_cases(guild_id, moderator_id, created_at DESC)")
@@ -528,7 +528,7 @@ async def log_event(event_type: str, payload: str) -> None:
         )
         await db.commit()
 
-# ========== PERSISTENT BOT SETTINGS ==========
+# ========== ПОСТОЯННЫЕ НАСТРОЙКИ БОТА ==========
 async def get_setting(key: str, default: Optional[str] = None) -> Optional[str]:
     async with aiosqlite.connect(str(DB_PATH)) as db:
         async with db.execute("SELECT value FROM bot_settings WHERE key = ?", (key,)) as cur:
@@ -547,7 +547,7 @@ async def set_setting(key: str, value: str) -> None:
         await db.commit()
 
 
-# ========== PER-GUILD SETTINGS ==========
+# ========== НАСТРОЙКИ СЕРВЕРОВ ==========
 async def get_guild_setting(guild_id: int, key: str, default: Optional[str] = None) -> Optional[str]:
     """Get a setting scoped to one Discord server."""
     async with aiosqlite.connect(str(DB_PATH)) as db:
