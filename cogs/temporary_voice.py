@@ -174,7 +174,8 @@ class TemporaryVoiceRooms(commands.Cog):
         self.bot.add_view(self.panel_view)
 
     async def get_controlled_room(self, inter: disnake.MessageInteraction | disnake.ModalInteraction):
-        member = inter.author
+        member = cast(disnake.Member, inter.author)
+        guild = cast(disnake.Guild, inter.guild)
         if not member.voice or not member.voice.channel:
             await inter.response.send_message("❌ Сначала зайди в свою временную голосовую комнату.", ephemeral=True)
             return None
@@ -187,7 +188,7 @@ class TemporaryVoiceRooms(commands.Cog):
         async with aiosqlite.connect(str(DB_PATH)) as db:
             async with db.execute(
                 "SELECT owner_id FROM temporary_voice_rooms WHERE channel_id = ? AND guild_id = ?",
-                (room.id, inter.guild.id),
+                (room.id, guild.id),
             ) as cursor:
                 row = await cursor.fetchone()
 
