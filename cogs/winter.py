@@ -57,6 +57,23 @@ async def get_event(guild_id):
             return await cur.fetchone()
 
 
+def build_tree(counts):
+    """Собирает компактную ёлку из реально повешенных украшений."""
+    pool = []
+    for key, (emoji, _, _) in ITEMS.items():
+        pool.extend([emoji] * min(int(counts.get(key, 0)), 25))
+    total = min(sum(int(value) for value in counts.values()), 25)
+    cursor = 0
+    rows = []
+    for width in (1, 3, 5, 7, 9):
+        branches = ["🌲"] * width
+        for index in range(width):
+            if cursor < total and pool:
+                branches[index] = pool[cursor % len(pool)]
+                cursor += 1
+        rows.append(" " * ((9 - width) // 2) + "".join(branches))
+    return "\n".join(["    ⭐", *rows, "    🪵"])
+
 async def make_board(guild_id):
     async with aiosqlite.connect(str(DB_PATH)) as db:
         async with db.execute("SELECT active FROM winter_event WHERE guild_id=?", (guild_id,)) as cur:
@@ -79,6 +96,7 @@ async def make_board(guild_id):
     embed = disnake.Embed(
         title="🎄 Fluffy Winter — наряжаем общую ёлку!",
         description=f"Выбери команду через /winter join, затем нажимай кнопки ниже.\n\n"
+                    f"{build_tree(counts)}\n"
                     f"**Прогресс:** {percent}% · {total}/{TREE_GOAL} украшений\n{bar}",
         color=disnake.Color.from_rgb(139, 173, 235),
     )
