@@ -58,21 +58,35 @@ async def get_event(guild_id):
 
 
 def build_tree(counts):
-    """Собирает компактную ёлку из реально повешенных украшений."""
+    """Собирает симметричную ёлку с украшениями внутри моноширинного блока."""
+    widths = (1, 3, 5, 7, 9)
+    branches = [["🌲"] * width for width in widths]
+
     pool = []
     for key, (emoji, _, _) in ITEMS.items():
-        pool.extend([emoji] * min(int(counts.get(key, 0)), 25))
-    total = min(sum(int(value) for value in counts.values()), 25)
-    cursor = 0
-    rows = []
-    for width in (1, 3, 5, 7, 9):
-        branches = ["🌲"] * width
-        for index in range(width):
-            if cursor < total and pool:
-                branches[index] = pool[cursor % len(pool)]
-                cursor += 1
-        rows.append(" " * ((9 - width) // 2) + "".join(branches))
-    return "\n".join(["    ⭐", *rows, "    🪵"])
+        pool.extend([emoji] * min(max(0, int(counts.get(key, 0))), 25))
+
+    # Заполняем ёлку снизу вверх, каждый ярус — от центра к краям.
+    slots = []
+    for row_index in range(len(widths) - 1, -1, -1):
+        width = widths[row_index]
+        center = width // 2
+        order = [center]
+        for offset in range(1, center + 1):
+            order.extend((center - offset, center + offset))
+        slots.extend((row_index, column) for column in order)
+
+    for (row_index, column), decoration in zip(slots, pool):
+        branches[row_index][column] = decoration
+
+    rows = [
+        " " * (9 - width) + "".join(branch)
+        for width, branch in zip(widths, branches)
+    ]
+    tree = [" " * 8 + "⭐", *rows, " " * 8 + "🪵"]
+
+    # Кодовый блок сохраняет пробелы и не даёт Discord сместить ярусы.
+    return "```\n" + "\n".join(tree) + "\n```"
 
 async def make_board(guild_id):
     async with aiosqlite.connect(str(DB_PATH)) as db:
