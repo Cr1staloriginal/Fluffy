@@ -2,7 +2,7 @@ name: Python checks
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main, "feature/**", "rewrite/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -18,15 +18,80 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - name: Install dependencies
-        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+      - name: Install legacy and migration dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r migration/requirements.txt
       - name: Compile Python files
         run: python -m compileall -q .
       - name: Run unit tests
         env:
           DATABASE_PATH: /tmp/fluffy-ci/database.db
         run: python -m unittest discover -s tests -v
-      - name: Import bot modules
+      - name: Import migrated Discord.py modules
+        env:
+          DATABASE_PATH: /tmp/fluffy-ci/database.db
+          DISCORD_TOKEN: ci-placeholder-token
+        run: |
+          python - <<'PY'
+          import importlib
+          modules = [
+              "migration.bot", "migration.components",
+              "migration.cogs.info", "migration.cogs.welcome",
+              "migration.cogs.activity", "migration.cogs.voice_logs",
+              "migration.cogs.status_rotator", "migration.cogs.say",
+              "migration.cogs.announce", "migration.cogs.reputation",
+              "migration.cogs.custom_commands", "migration.cogs.moderation_cases",
+              "migration.cogs.warns", "migration.cogs.automod",
+              "migration.cogs.verification", "migration.cogs.antiraid",
+              "migration.cogs.tickets", "migration.cogs.restore_db",
+              "migration.cogs.progression", "migration.cogs.audit_logs",
+              "migration.cogs.seasonal", "migration.cogs.auto_messages",
+              "migration.cogs.economy", "migration.cogs.suggestions",
+              "migration.cogs.giveaways", "migration.cogs.music",
+              "migration.cogs.integrations", "migration.cogs.temporary_voice", "migration.cogs.winter", "migration.cogs.help_cog", "migration.cogs.server_settings",
+              "migration.cogs.user_commands", "migration.cogs.logs",
+          ]
+          for module in modules:
+              importlib.import_module(module)
+              print("OK:", module)
+          PY
+      - name: Load all migrated Discord.py extensions
+        env:
+          DATABASE_PATH: /tmp/fluffy-ci/database.db
+          DISCORD_TOKEN: ci-placeholder-token
+        run: |
+          mkdir -p /tmp/fluffy-ci
+          python - <<'PY'
+          import asyncio
+          import os
+          from migration.main import DEFAULT_EXTENSIONS
+          from migration.bot import FluffyBot
+          from database import init_db
+
+          async def check_extensions():
+              os.environ["FLUFFY_DISCORD_PY_EXTENSIONS"] = ",".join(DEFAULT_EXTENSIONS)
+              await init_db()
+              bot = FluffyBot()
+              try:
+                  await bot._async_setup_hook()
+                  await bot.setup_hook()
+                  loaded = set(bot.extensions)
+                  expected = set(DEFAULT_EXTENSIONS)
+                  missing = expected - loaded
+                  if missing:
+                      raise RuntimeError(f"Extensions not loaded: {sorted(missing)}")
+                  registered = bot.tree.get_commands()
+                  if not registered:
+                      raise RuntimeError("Discord application command tree is empty")
+                  print(f"Loaded {len(loaded)} Discord.py extensions and {len(registered)} root application commands")
+              finally:
+                  await bot.close()
+
+          asyncio.run(check_extensions())
+          PY
+      - name: Import legacy bot modules
         env:
           DATABASE_PATH: /tmp/fluffy-ci/database.db
           DISCORD_TOKEN: ci-placeholder-token
