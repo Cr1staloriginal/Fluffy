@@ -117,16 +117,37 @@ class SuggestionModal(discord.ui.Modal):
         embed.add_field(name="👍", value="0", inline=True)
         embed.add_field(name="👎", value="0", inline=True)
         embed.set_footer(text="Голосуйте кнопками ниже")
-        view = SuggestionView(suggestion_id, inter.user.id)
-        await inter.response.send_message(view=embed_to_layout(embed), view=view)
+        view = SuggestionView(suggestion_id, inter.user.id, embed)
+        await inter.response.send_message(view=view)
         message = await inter.original_message()
         await save_suggestion_message(suggestion_id, message.channel.id, message.id)
 
-class SuggestionView(discord.ui.View):
-    def __init__(self, suggestion_id: int, author_id: int):
+class SuggestionActionButton(discord.ui.Button):
+    def __init__(self, label: str, style: discord.ButtonStyle, custom_id: str, action: str):
+        super().__init__(label=label, style=style, custom_id=custom_id)
+        self.action = action
+
+    async def callback(self, interaction: discord.Interaction):
+        handler = getattr(self.view, f"{self.action}_button", None)
+        if handler is not None:
+            await handler(self, interaction)
+
+
+class SuggestionView(discord.ui.LayoutView):
+    def __init__(self, suggestion_id: int, author_id: int, embed: discord.Embed | None = None):
         super().__init__(timeout=None)
         self.suggestion_id = suggestion_id
         self.author_id = author_id
+        container = embed_to_container(embed) if embed is not None else discord.ui.Container()
+        if embed is None:
+            container.add_item(discord.ui.TextDisplay(f"## ⭐ Идея №{suggestion_id}"))
+        container.add_item(discord.ui.Separator())
+        container.add_item(discord.ui.ActionRow(
+            SuggestionActionButton("👍", discord.ButtonStyle.success, "fluffy:suggestion:upvote", "upvote"),
+            SuggestionActionButton("👎", discord.ButtonStyle.danger, "fluffy:suggestion:downvote", "downvote"),
+            SuggestionActionButton("🔧 Принять решение", discord.ButtonStyle.primary, "fluffy:suggestion:resolve", "resolve"),
+        ))
+        self.add_item(container)
 
     async def update_message(self, inter: discord.Interaction):
         up, down = await get_votes(self.suggestion_id)
@@ -143,25 +164,22 @@ class SuggestionView(discord.ui.View):
         )
         if author_id:
             user = inter.bot.get_user(author_id)
-            embed.set_author(name=user.display_name if user else f"User {author_id}", icon_url=user.display_avatar.url if user else None)
+            embed.set_author(name=user.display_name if user else f"User {author_id}")
         embed.add_field(name="👍", value=str(up), inline=True)
         embed.add_field(name="👎", value=str(down), inline=True)
         embed.set_footer(text="Голосуйте кнопками ниже")
-        await inter.message.edit(view=embed_to_layout(embed), view=self)
+        await inter.message.edit(view=SuggestionView(self.suggestion_id, self.author_id, embed))
 
-    @discord.ui.button(label="👍", style=discord.ButtonStyle.success, custom_id="fluffy:suggestion:upvote")
     async def upvote_button(self, button: discord.ui.Button, inter: discord.Interaction):
-        await add_or_update_vote(self.suggestion_id, inter.user.id, 'up')
+        await add_or_update_vote(self.suggestion_id, inter.user.id, "up")
         await self.update_message(inter)
         await inter.response.send_message("✅ Ваш голос учтён!", ephemeral=True)
 
-    @discord.ui.button(label="👎", style=discord.ButtonStyle.danger, custom_id="fluffy:suggestion:downvote")
     async def downvote_button(self, button: discord.ui.Button, inter: discord.Interaction):
-        await add_or_update_vote(self.suggestion_id, inter.user.id, 'down')
+        await add_or_update_vote(self.suggestion_id, inter.user.id, "down")
         await self.update_message(inter)
         await inter.response.send_message("✅ Ваш голос учтён!", ephemeral=True)
 
-    @discord.ui.button(label="🔧 Принять решение", style=discord.ButtonStyle.primary, custom_id="fluffy:suggestion:resolve")
     async def resolve_button(self, button: discord.ui.Button, inter: discord.Interaction):
         member = inter.user
         member_roles = getattr(member, "roles", ())
@@ -175,17 +193,23 @@ class SuggestionView(discord.ui.View):
             ephemeral=True
         )
 
-class ActionSelectView(discord.ui.View):
+
+class ActionSelectView(discord.ui.LayoutView):
     def __init__(self, suggestion_id: int, original_inter: discord.Interaction):
         super().__init__(timeout=60)
         self.suggestion_id = suggestion_id
         self.original_inter = original_inter
+        container = discord.ui.Container()
+        container.add_item(discord.ui.TextDisplay("## Решение по предложению\nВыберите действие:"))
+        container.add_item(discord.ui.ActionRow(
+            SuggestionActionButton("✅ Принять", discord.ButtonStyle.success, "fluffy:suggestion:accept", "accept"),
+            SuggestionActionButton("❌ Отклонить", discord.ButtonStyle.danger, "fluffy:suggestion:reject", "reject"),
+        ))
+        self.add_item(container)
 
-    @discord.ui.button(label="✅ Принять", style=discord.ButtonStyle.success)
     async def accept_button(self, button: discord.ui.Button, inter: discord.Interaction):
         await self.resolve_suggestion(inter, "accepted", "✅ Принято!", discord.Color.green())
 
-    @discord.ui.button(label="❌ Отклонить", style=discord.ButtonStyle.danger)
     async def reject_button(self, button: discord.ui.Button, inter: discord.Interaction):
         await self.resolve_suggestion(inter, "rejected", "❌ Отклонено", discord.Color.red())
 
@@ -201,15 +225,12 @@ class ActionSelectView(discord.ui.View):
             await db.execute("UPDATE suggestions SET status = ? WHERE id = ?", (status, self.suggestion_id))
             await db.commit()
         up, down = await get_votes(self.suggestion_id)
-        # Получаем имя автора
         user = inter.bot.get_user(author_id)
         author_name = user.display_name if user else f"User {author_id}"
-        # Удаляем исходное сообщение (то, где были кнопки)
         try:
             await self.original_inter.message.delete()
-        except:
+        except discord.HTTPException:
             pass
-        # Создаём новое сообщение с итогом
         embed = discord.Embed(
             title=f"⭐ Идея №{self.suggestion_id} — {status_text}",
             description=text,
@@ -223,6 +244,7 @@ class ActionSelectView(discord.ui.View):
         await inter.channel.send(view=embed_to_layout(embed))
         await inter.followup.send(f"✅ Идея #{self.suggestion_id} {status_text.lower()}", ephemeral=True)
         self.stop()
+
 
 class Suggestions(commands.Cog):
     def __init__(self, bot: commands.Bot):
