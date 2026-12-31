@@ -191,19 +191,27 @@ class TicketModal(discord.ui.Modal):
         await log_event("ticket_open", f"{author.id}|{channel.id}|{self.category}|{reason}")
 
 
-class TicketCategoryView(discord.ui.View):
+class TicketCategorySelect(discord.ui.Select):
+    def __init__(self):
+        super().__init__(
+            placeholder="Выберите категорию обращения",
+            min_values=1,
+            max_values=1,
+            options=[discord.SelectOption(label=category, value=category) for category in TICKET_CATEGORIES],
+            custom_id="fluffy:ticket:category",
+        )
+
+    async def callback(self, interaction: discord.Interaction):
+        await interaction.response.send_modal(TicketModal(self.values[0]))
+
+
+class TicketCategoryView(discord.ui.LayoutView):
     def __init__(self):
         super().__init__(timeout=300)
-
-    @discord.ui.select(
-        placeholder="Выберите категорию обращения",
-        min_values=1,
-        max_values=1,
-        options=[discord.SelectOption(label=category, value=category) for category in TICKET_CATEGORIES],
-        custom_id="fluffy:ticket:category",
-    )
-    async def select_category(self, inter: discord.Interaction, select: discord.ui.Select):
-        await inter.response.send_modal(TicketModal(select.values[0]))
+        self.add_item(discord.ui.Container(
+            discord.ui.TextDisplay("## 🎫 Категория обращения\\nВыбери, с чем нужна помощь."),
+            discord.ui.ActionRow(TicketCategorySelect()),
+        ))
 
 
 class CloseTicketButton(discord.ui.View):
@@ -372,17 +380,25 @@ class CloseTicketButton(discord.ui.View):
         await log_event("ticket_close", f"{inter.channel.id}|closed by {member.id}|creator {creator_id}")
 
 
-class CreateTicketView(discord.ui.View):
+class TicketOpenButton(discord.ui.Button):
+    def __init__(self):
+        super().__init__(label="🎫 Создать тикет", style=discord.ButtonStyle.primary, custom_id="create_ticket")
+
+    async def callback(self, interaction: discord.Interaction):
+        await interaction.response.send_message(view=TicketCategoryView(), ephemeral=True)
+
+
+class CreateTicketView(discord.ui.LayoutView):
     def __init__(self):
         super().__init__(timeout=None)
-
-    @discord.ui.button(label="🎫 Создать тикет", style=discord.ButtonStyle.primary, custom_id="create_ticket")
-    async def create_button(self, button: discord.ui.Button, inter: discord.Interaction):
-        await inter.response.send_message(
-            "Выбери категорию обращения:",
-            view=TicketCategoryView(),
-            ephemeral=True,
-        )
+        self.add_item(discord.ui.Container(
+            discord.ui.TextDisplay(
+                "## 🎫 Центр обращений\\n"
+                "Создай тикет, выбери категорию и опиши вопрос.\\n"
+                "Персонал сможет взять обращение в работу и закрыть его после решения."
+            ),
+            discord.ui.ActionRow(TicketOpenButton()),
+        ))
 
 
 class Tickets(commands.Cog):
@@ -433,16 +449,4 @@ class Tickets(commands.Cog):
     )
     @commands.has_permissions(administrator=True)
     async def setup_tickets(self, inter: discord.Interaction):
-        embed = discord.Embed(
-            title="🎫 Центр обращений",
-            description=(
-                "Создай тикет, выбери категорию и опиши вопрос.\n"
-                "Персонал сможет взять обращение в работу и закрыть его после решения."
-            ),
-            color=main_color(),
-        )
-        await inter.response.send_message(embed=embed, view=CreateTicketView())
-
-
-async def setup(bot: commands.Bot):
-    await bot.add_cog(Tickets(bot))
+        await inter.response.send_message(view=CreateTicketView())
