@@ -79,23 +79,23 @@ async def get_author_name(author_id: int, bot):
 
 class SuggestionModal(discord.ui.Modal):
     def __init__(self):
-        components = [
-            discord.ui.TextInput(
-                label="Текст идеи",
-                style=discord.TextInputStyle.paragraph,
-                placeholder="Опишите вашу идею...",
-                custom_id="suggestion_text",
-                required=True,
-                max_length=1000
-            )
-        ]
-        super().__init__(title="📝 Новая идея", components=components)
+        super().__init__(title="📝 Новая идея", timeout=300)
+        self.suggestion_input = discord.ui.TextInput(
+            label="Текст идеи",
+            style=discord.TextStyle.paragraph,
+            placeholder="Опишите вашу идею...",
+            custom_id="suggestion_text",
+            required=True,
+            max_length=1000,
+        )
+        self.add_item(self.suggestion_input)
 
-    async def callback(self, inter: discord.Interaction):
+    async def on_submit(self, inter: discord.Interaction):
+        await inter.response.defer(ephemeral=True, thinking=True)
         await init_tables()
-        text = inter.text_values.get("suggestion_text", "").strip()
+        text = self.suggestion_input.value.strip()
         if not text:
-            await inter.response.send_message("❌ Текст не может быть пустым.", ephemeral=True)
+            await inter.followup.send("❌ Текст не может быть пустым.", ephemeral=True)
             return
 
         async with aiosqlite.connect(str(DB_PATH)) as db:
@@ -104,7 +104,7 @@ class SuggestionModal(discord.ui.Modal):
             suggestion_id = cursor.lastrowid
 
         if suggestion_id is None:
-            await inter.response.send_message("❌ Не удалось создать предложение.", ephemeral=True)
+            await inter.followup.send("❌ Не удалось создать предложение.", ephemeral=True)
             return
 
         embed = discord.Embed(
