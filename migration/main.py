@@ -1,0 +1,61 @@
+"""Точка входа тестовой Discord.py-версии Fluffy.
+
+Не заменяет корневой main.py, пока не перенесены все production-модули.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+from migration.bot import FluffyBot
+from database import init_db
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+load_dotenv(BASE_DIR / ".env")
+
+TOKEN = os.getenv("DISCORD_TOKEN", "").strip()
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
+
+logging.basicConfig(
+    level=LOG_LEVEL,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+)
+logger = logging.getLogger("fluffy.migration")
+
+DEFAULT_EXTENSIONS = (
+    "migration.cogs.info",
+    "migration.cogs.welcome",
+    "migration.cogs.activity",
+    "migration.cogs.voice_logs",
+    "migration.cogs.status_rotator",
+)
+
+
+async def main() -> None:
+    if not TOKEN:
+        raise RuntimeError("DISCORD_TOKEN не задан в .env или переменных окружения.")
+    if int(os.getenv("GUILD_ID", "0") or 0) <= 0:
+        raise RuntimeError("GUILD_ID не задан или некорректен.")
+
+    os.environ.setdefault(
+        "FLUFFY_DISCORD_PY_EXTENSIONS",
+        ",".join(DEFAULT_EXTENSIONS),
+    )
+    await init_db()
+    bot = FluffyBot()
+    try:
+        await bot.start(TOKEN)
+    finally:
+        if not bot.is_closed():
+            await bot.close()
+
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        logger.info("Остановка по Ctrl+C")
