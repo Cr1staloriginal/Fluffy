@@ -30,6 +30,13 @@ class DiscordPyModalTests(unittest.TestCase):
         self.assertTrue(view.is_persistent())
         self.assertGreater(len(view.children), 0)
 
+    def test_ticket_panel_text_uses_real_line_breaks(self):
+        view = CreateTicketView()
+        container = view.children[0]
+        text_display = container.children[0]
+        self.assertIn("\n", text_display.content)
+        self.assertNotIn("\\n", text_display.content)
+
     def test_setup_tickets_is_a_native_application_command(self):
         command = Tickets.setup_tickets
         self.assertIsInstance(command, app_commands.Command)
