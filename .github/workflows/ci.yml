@@ -75,6 +75,7 @@ jobs:
               await init_db()
               bot = FluffyBot()
               try:
+                  await bot._async_setup_hook()
                   await bot.setup_hook()
                   loaded = set(bot.extensions)
                   expected = set(DEFAULT_EXTENSIONS)
