@@ -120,7 +120,6 @@ class TemporaryVoicePanel(discord.ui.LayoutView):
         container.add_item(third_row)
         self.add_item(container)
 
-    async def "🔒 Закрыть / открыть", style=discord.ButtonStyle.secondary, custom_id="fluffy:tempvoice:toggle", row=0)
     async def toggle_button(self, _button: discord.ui.Button, inter: discord.Interaction):
         room = await self.cog.get_controlled_room(inter)
         if room is None:
@@ -143,32 +142,26 @@ class TemporaryVoicePanel(discord.ui.LayoutView):
         state = "открыта" if is_closed else "закрыта"
         await inter.response.send_message(f"✅ Комната теперь {state}.", ephemeral=True)
 
-    async def "👥 Лимит", style=discord.ButtonStyle.secondary, custom_id="fluffy:tempvoice:limit", row=0)
     async def limit_button(self, button: discord.ui.Button, inter: discord.Interaction):
         if await self.cog.get_controlled_room(inter) is not None:
             await inter.response.send_modal(VoiceRoomModal(self.cog, "limit"))
 
-    async def "✏️ Название", style=discord.ButtonStyle.secondary, custom_id="fluffy:tempvoice:rename", row=0)
     async def rename_button(self, button: discord.ui.Button, inter: discord.Interaction):
         if await self.cog.get_controlled_room(inter) is not None:
             await inter.response.send_modal(VoiceRoomModal(self.cog, "rename"))
 
-    async def "➕ Выдать доступ", style=discord.ButtonStyle.success, custom_id="fluffy:tempvoice:grant", row=1)
     async def grant_button(self, button: discord.ui.Button, inter: discord.Interaction):
         if await self.cog.get_controlled_room(inter) is not None:
             await inter.response.send_modal(VoiceRoomModal(self.cog, "grant"))
 
-    async def "➖ Забрать доступ", style=discord.ButtonStyle.danger, custom_id="fluffy:tempvoice:revoke", row=1)
     async def revoke_button(self, button: discord.ui.Button, inter: discord.Interaction):
         if await self.cog.get_controlled_room(inter) is not None:
             await inter.response.send_modal(VoiceRoomModal(self.cog, "revoke"))
 
-    async def "👑 Передать владельца", style=discord.ButtonStyle.primary, custom_id="fluffy:tempvoice:transfer", row=1)
     async def transfer_button(self, button: discord.ui.Button, inter: discord.Interaction):
         if await self.cog.get_controlled_room(inter) is not None:
             await inter.response.send_modal(VoiceRoomModal(self.cog, "transfer"))
 
-    async def "🗑️ Удалить комнату", style=discord.ButtonStyle.danger, custom_id="fluffy:tempvoice:delete", row=2)
     async def delete_button(self, button: discord.ui.Button, inter: discord.Interaction):
         room = await self.cog.get_controlled_room(inter)
         if room is None:
