@@ -64,3 +64,44 @@ class ConfirmPanel(discord.ui.LayoutView):
         row.add_item(CancelButton())
         container.add_item(row)
         self.add_item(container)
+
+
+def embed_to_layout(embed: discord.Embed, *, timeout: float | None = 180) -> discord.ui.LayoutView:
+    """Преобразует старый объект Embed в настоящее сообщение Components V2."""
+    view = discord.ui.LayoutView(timeout=timeout)
+    colour = getattr(embed, "colour", None)
+    container = discord.ui.Container(accent_colour=colour)
+
+    author = getattr(embed.author, "name", None)
+    if author:
+        container.add_item(discord.ui.TextDisplay(f"**{author}**"))
+
+    title = embed.title
+    if title:
+        if embed.url:
+            title = f"[{title}]({embed.url})"
+        container.add_item(discord.ui.TextDisplay(f"# {title}"))
+
+    if embed.description:
+        container.add_item(discord.ui.TextDisplay(embed.description))
+
+    for field in embed.fields:
+        container.add_item(discord.ui.Separator())
+        container.add_item(discord.ui.TextDisplay(f"**{field.name}**\n{field.value}"))
+
+    thumbnail = getattr(embed.thumbnail, "url", None)
+    image = getattr(embed.image, "url", None)
+    if thumbnail:
+        container.add_item(discord.ui.TextDisplay(f"[Миниатюра]({thumbnail})"))
+    if image:
+        container.add_item(discord.ui.TextDisplay(f"[Изображение]({image})"))
+
+    footer = getattr(embed.footer, "text", None)
+    timestamp = embed.timestamp
+    footer_parts = [part for part in (footer, timestamp.strftime("%d.%m.%Y %H:%M UTC") if timestamp else None) if part]
+    if footer_parts:
+        container.add_item(discord.ui.Separator())
+        container.add_item(discord.ui.TextDisplay(" · ".join(footer_parts)))
+
+    view.add_item(container)
+    return view
