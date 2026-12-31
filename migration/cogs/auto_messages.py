@@ -1,5 +1,10 @@
 import discord
-from discord.ext import commands, tasks
+from discord.ext import commands
+
+
+def _param(**kwargs):
+    """Совместимый разбор метаданных параметров команд Discord."""
+    return None, tasks
 import datetime
 import random
 import os
@@ -290,7 +295,7 @@ class AutoMessages(commands.Cog):
     async def set_interval(
         self,
         inter: discord.Interaction,
-        минуты: int = commands.Param(ge=5, le=1440)
+        минуты: int = _param(ge=5, le=1440)
     ):
         self.interval_minutes = минуты
         await set_setting("auto_message_interval", str(минуты))

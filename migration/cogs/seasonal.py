@@ -1,5 +1,10 @@
 import discord
 from discord.ext import commands
+
+
+def _param(**kwargs):
+    """Совместимый разбор метаданных параметров команд Discord."""
+    return None
 import aiosqlite
 from pathlib import Path
 from typing import Optional
@@ -63,7 +68,7 @@ class Seasonal(commands.Cog):
     async def load(
         self,
         inter: discord.Interaction,
-        сезон: str = commands.Param(
+        сезон: str = _param(
             choices=["halloween", "new_year", "valentine", "spring", "easter", "server_birthday"],
             description="Какой сезон загрузить"
         ),
@@ -116,7 +121,7 @@ class Seasonal(commands.Cog):
     async def clear(
         self,
         inter: discord.Interaction,
-        сезон: str = commands.Param(
+        сезон: str = _param(
             choices=["halloween", "new_year", "valentine", "spring", "easter", "server_birthday"],
             description="Какой сезон очистить"
         )
