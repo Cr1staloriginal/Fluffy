@@ -393,7 +393,7 @@ class Tickets(commands.Cog):
         self.bot.add_view(CreateTicketView())
         self.bot.add_view(CloseTicketButton())
 
-    @commands.slash_command(
+    @commands.hybrid_command(
         name="ticket_transcript",
         description="📄 Выгрузить переписку текущего тикета в TXT",
     )
@@ -426,7 +426,7 @@ class Tickets(commands.Cog):
             logger.exception("Не удалось сформировать транскрипт тикета channel=%s", inter.channel.id)
             await inter.edit_original_response(content="❌ Не удалось выгрузить транскрипт. Проверьте доступ бота к истории канала.")
 
-    @commands.slash_command(
+    @commands.hybrid_command(
         name="setup_tickets",
         description="Отправить панель создания тикетов в текущий канал",
         default_member_permissions=discord.Permissions(administrator=True),
