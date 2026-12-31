@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from typing import Any, Optional, cast
 
 import discord
+from migration.components import embed_to_layout
 from discord.ext import commands
 
 try:
@@ -248,7 +249,7 @@ class Music(commands.Cog):
             lines.append(f"… и ещё {len(tracks) - 15} треков")
         embed = discord.Embed(title="🎵 Очередь Пушистика", description="\n".join(lines) or "Очередь пуста.", color=discord.Color(0xB3D1F3))
         embed.set_footer(text="Повтор включён" if self.repeat[guild_id] else "Повтор выключен")
-        await inter.response.send_message(embed=embed, ephemeral=True)
+        await inter.response.send_message(view=embed_to_layout(embed), ephemeral=True)
 
     @music.command(name="повтор", description="Включить или выключить повтор текущего трека")
     async def repeat_track(self, inter: discord.Interaction):
@@ -271,7 +272,7 @@ class Music(commands.Cog):
             await inter.response.send_message("Сейчас ничего не воспроизводится.", ephemeral=True)
             return
         embed = discord.Embed(title="🎧 Сейчас играет", description=f"[{track.title}]({track.webpage_url})", color=discord.Color(0xB3D1F3))
-        await inter.response.send_message(embed=embed)
+        await inter.response.send_message(view=embed_to_layout(embed))
 
     def cog_unload(self):
         for guild in self.bot.guilds:
