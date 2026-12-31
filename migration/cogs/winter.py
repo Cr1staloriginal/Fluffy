@@ -398,5 +398,5 @@ class Winter(commands.Cog):
             f"🎉 Fluffy Winter завершён! Победила команда **{TEAMS[winner][1]}**. "
             f"Монеты начислены {len(participants)} участникам. Ошибок выдачи ролей: {role_errors}.")
 
-def setup(bot):
-    bot.add_cog(Winter(bot))
+async def setup(bot: commands.Bot) -> None:
+    await bot.add_cog(Winter(bot))
