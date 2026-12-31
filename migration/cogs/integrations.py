@@ -221,7 +221,7 @@ class Integrations(commands.Cog):
 
     @integrations.command(name="youtube", description="Добавить YouTube channel ID для отслеживания")
     @commands.has_guild_permissions(manage_guild=True)
-    async def add_youtube(self, inter: discord.Interaction, channel_id: str = str):
+    async def add_youtube(self, inter: discord.Interaction, channel_id: str):
         if inter.guild is None:
             await inter.response.send_message("Команда доступна только на сервере.", ephemeral=True)
             return
@@ -237,7 +237,7 @@ class Integrations(commands.Cog):
 
     @integrations.command(name="twitch", description="Добавить Twitch-логин для отслеживания")
     @commands.has_guild_permissions(manage_guild=True)
-    async def add_twitch(self, inter: discord.Interaction, логин: str = str):
+    async def add_twitch(self, inter: discord.Interaction, логин: str):
         if inter.guild is None:
             await inter.response.send_message("Команда доступна только на сервере.", ephemeral=True)
             return
@@ -253,7 +253,7 @@ class Integrations(commands.Cog):
 
     @integrations.command(name="vk", description="Добавить ID сообщества VK")
     @commands.has_guild_permissions(manage_guild=True)
-    async def add_vk(self, inter: discord.Interaction, id_сообщества: str = str):
+    async def add_vk(self, inter: discord.Interaction, id_сообщества: str):
         if inter.guild is None:
             await inter.response.send_message("Команда доступна только на сервере.", ephemeral=True)
             return
