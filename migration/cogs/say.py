@@ -30,8 +30,10 @@ class Say(commands.Cog):
         if not isinstance(target, discord.TextChannel):
             await interaction.response.send_message("❌ Не удалось определить текстовый канал.", ephemeral=True)
             return
-        permissions = target.permissions_for(interaction.guild.me) if interaction.guild and interaction.guild.me else None
-        if permissions is None or not permissions.send_messages:
+        if not interaction.guild or not interaction.guild.me:
+            await interaction.response.send_message("❌ Команда доступна только на сервере.", ephemeral=True)
+            return
+        if not target.permissions_for(interaction.guild.me).send_messages:
             await interaction.response.send_message("❌ У бота нет прав на отправку в этот канал.", ephemeral=True)
             return
         await interaction.response.send_message(f"✅ Сообщение отправлено в {target.mention}.", ephemeral=True)
@@ -72,17 +74,22 @@ class Say(commands.Cog):
         if not target.permissions_for(interaction.guild.me).send_messages:
             await interaction.response.send_message("❌ У бота нет прав на отправку в этот канал.", ephemeral=True)
             return
-        colour = accent_color() if цвет.value == "акцентный" else main_color()
-        container = discord.ui.Container(accent_colour=discord.Colour(int(colour)))
+
+        raw_colour = accent_color() if цвет.value == "акцентный" else main_color()
+        panel = discord.ui.LayoutView()
+        container = discord.ui.Container(accent_colour=discord.Colour(int(raw_colour)))
         container.add_item(discord.ui.TextDisplay(f"# {заголовок}"))
         container.add_item(discord.ui.Separator())
         container.add_item(discord.ui.TextDisplay(описание))
         if картинка and картинка.startswith(("https://", "http://")):
-            container.add_item(discord.ui.MediaGallery(discord.MediaGalleryItem(kартинка if False else картинка)))
-        view = discord.ui.LayoutView()
-        view.add_item(container)
+            container.add_item(
+                discord.ui.MediaGallery(
+                    discord.MediaGalleryItem(media=картинка)
+                )
+            )
+        panel.add_item(container)
         await interaction.response.send_message(f"✅ Карточка отправлена в {target.mention}.", ephemeral=True)
-        await target.send(view=view, allowed_mentions=discord.AllowedMentions.none())
+        await target.send(view=panel, allowed_mentions=discord.AllowedMentions.none())
 
 
 async def setup(bot: commands.Bot) -> None:
