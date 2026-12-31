@@ -1,4 +1,5 @@
 import discord
+from migration.components import embed_to_layout
 from discord.ext import commands
 
 
@@ -59,7 +60,7 @@ class Seasonal(commands.Cog):
         else:
             embed.add_field(name="Фразы", value="База пуста", inline=False)
 
-        await inter.response.send_message(embed=embed, ephemeral=True)
+        await inter.response.send_message(view=embed_to_layout(embed), ephemeral=True)
 
     @seasonal.command(name="загрузить", description="Загрузить сезонные фразы из файла")
     async def load(
@@ -109,7 +110,7 @@ class Seasonal(commands.Cog):
             description="\n".join(results) + f"\n\n**Всего загружено:** {total}",
             color=discord.Color.green()
         )
-        await inter.edit_original_response(embed=embed)
+        await inter.edit_original_response(view=embed_to_layout(embed))
 
     @seasonal.command(name="очистить", description="Удалить все фразы указанного сезона")
     async def clear(
