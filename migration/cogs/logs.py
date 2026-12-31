@@ -212,5 +212,5 @@ class Logs(commands.Cog):
         await log_event("message_bulk_delete", f"{len(messages)}|{messages[0].channel.id}")
 
 
-def setup(bot):
-    bot.add_cog(Logs(bot))
+async def setup(bot: commands.Bot) -> None:
+    await bot.add_cog(Logs(bot))
