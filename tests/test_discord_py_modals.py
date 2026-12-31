@@ -2,6 +2,8 @@
 
 import unittest
 
+import discord
+
 from discord import app_commands
 
 from migration.cogs.tickets import CreateTicketView, TicketModal, Tickets
@@ -33,9 +35,14 @@ class DiscordPyModalTests(unittest.TestCase):
     def test_ticket_panel_text_uses_real_line_breaks(self):
         view = CreateTicketView()
         container = view.children[0]
-        text_display = container.children[0]
-        self.assertIn("\n", text_display.content)
-        self.assertNotIn("\\n", text_display.content)
+        text_displays = [
+            child for child in container.children
+            if isinstance(child, discord.ui.TextDisplay)
+        ]
+        rendered_text = "\n".join(item.content for item in text_displays)
+        self.assertIn("Центр обращений", rendered_text)
+        self.assertIn("Создай тикет", rendered_text)
+        self.assertNotIn("\\n", rendered_text)
 
     def test_setup_tickets_is_a_native_application_command(self):
         command = Tickets.setup_tickets
