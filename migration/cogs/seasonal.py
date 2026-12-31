@@ -2,9 +2,6 @@ import discord
 from discord.ext import commands
 
 
-def _param(**kwargs):
-    """Совместимый разбор метаданных параметров команд Discord."""
-    return None
 import aiosqlite
 from pathlib import Path
 from typing import Optional
