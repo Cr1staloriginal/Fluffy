@@ -68,10 +68,7 @@ class Seasonal(commands.Cog):
     async def load(
         self,
         inter: discord.Interaction,
-        сезон: str = _param(
-            choices=["halloween", "new_year", "valentine", "spring", "easter", "server_birthday"],
-            description="Какой сезон загрузить"
-        ),
+        сезон: str,
         имя_файла: Optional[str] = None
     ):
         """Загружает фразы из файла (например, halloween.txt)."""
@@ -121,10 +118,7 @@ class Seasonal(commands.Cog):
     async def clear(
         self,
         inter: discord.Interaction,
-        сезон: str = _param(
-            choices=["halloween", "new_year", "valentine", "spring", "easter", "server_birthday"],
-            description="Какой сезон очистить"
-        )
+        сезон: str
     ):
         await clear_phrases_by_season(сезон)
         await inter.response.send_message(
