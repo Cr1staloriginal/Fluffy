@@ -1,10 +1,5 @@
 import discord
-from discord.ext import commands
-
-
-def _param(**kwargs):
-    """Совместимый разбор метаданных параметров команд Discord."""
-    return None, tasks
+from discord.ext import commands, tasks
 import datetime
 import random
 import os
