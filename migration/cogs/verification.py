@@ -99,62 +99,118 @@ class VerificationModal(discord.ui.Modal, title="📝 Заявка на всту
     q4 = discord.ui.TextInput(label="Ознакомились ли вы с правилами?", max_length=1000)
 
     async def on_submit(self, interaction: discord.Interaction):
-        await init_verification_table()
-        existing = await get_application(interaction.user.id)
-        if existing:
-            old_message_id, old_channel_id, status, submitted_at = existing
-            cooldown = verification_cooldown_seconds()
-            if status == "pending" and is_submission_cooldown_active(submitted_at, cooldown_seconds=cooldown):
-                await interaction.response.send_message(
-                    f"⏳ Заявка уже отправлена. Повторная отправка будет доступна примерно через {cooldown} секунд.",
+        # Подтверждаем отправку модального окна до любых обращений к БД и Discord API.
+        # Иначе медленный запрос может превысить трёхсекундный лимит interaction.
+        await interaction.response.defer(ephemeral=True, thinking=True)
+
+        try:
+            await init_verification_table()
+            existing = await get_application(interaction.user.id)
+            if existing:
+                old_message_id, old_channel_id, status, submitted_at = existing
+                cooldown = verification_cooldown_seconds()
+                if status == "pending" and is_submission_cooldown_active(
+                    submitted_at, cooldown_seconds=cooldown
+                ):
+                    await interaction.followup.send(
+                        f"⏳ Заявка уже отправлена. Повторная отправка будет доступна примерно через {cooldown} секунд.",
+                        ephemeral=True,
+                    )
+                    return
+
+            channel = interaction.client.get_channel(SUBMIT_CHANNEL_ID)
+            if channel is None:
+                try:
+                    channel = await interaction.client.fetch_channel(SUBMIT_CHANNEL_ID)
+                except (discord.HTTPException, discord.NotFound, discord.Forbidden):
+                    channel = None
+            if not isinstance(channel, (discord.TextChannel, discord.Thread)):
+                await interaction.followup.send(
+                    "❌ Канал для заявок не настроен. Сообщите администрации.",
                     ephemeral=True,
                 )
                 return
-            if status == "pending":
+
+            answers = [
+                self.q0.value.strip(),
+                self.q1.value.strip(),
+                self.q2.value.strip(),
+                self.q3.value.strip(),
+                self.q4.value.strip(),
+            ]
+            questions = [
+                "1. Как вы узнали о нашем сервере?",
+                "2. Что для вас лично означает «фурри-фэндом»?",
+                "3. Вас начнут оскорблять в чате — ваши действия?",
+                "4. Есть ли у вас фурсона? Если есть, расскажите:",
+                "5. Ознакомились ли вы с правилами сервера?",
+            ]
+            body = "\n\n".join(
+                f"**{question}**\n{answer[:1000] or '—'}"
+                for question, answer in zip(questions, answers)
+            )
+            panel = discord.ui.LayoutView(timeout=None)
+            panel.add_item(discord.ui.Container(
+                discord.ui.TextDisplay(
+                    f"## 📩 Новая заявка на вступление\n"
+                    f"**Участник:** {interaction.user.mention}\n\n"
+                    f"{body}\n\n"
+                    f"-# ID пользователя: {interaction.user.id}"
+                ),
+                discord.ui.Separator(),
+                discord.ui.ActionRow(
+                    VerificationDecisionButton(interaction.user.id, True),
+                    VerificationDecisionButton(interaction.user.id, False),
+                ),
+                accent_colour=discord.Colour(int(main_color())),
+            ))
+            allowed = discord.AllowedMentions(roles=True, users=False, everyone=False)
+            content = f"<@&{MODERATION_ROLE_ID}>" if MODERATION_ROLE_ID else None
+            message = await channel.send(
+                content=content,
+                view=panel,
+                allowed_mentions=allowed,
+            )
+
+            # Обновляем запись только после успешной публикации заявки.
+            await save_application(interaction.user.id, message.id, channel.id)
+
+            # Удаляем предыдущую карточку только после успешной отправки новой.
+            if existing and existing[2] == "pending":
+                old_message_id, old_channel_id = existing[0], existing[1]
                 old_channel = interaction.client.get_channel(old_channel_id)
-                if old_channel:
+                if old_channel is None:
+                    try:
+                        old_channel = await interaction.client.fetch_channel(old_channel_id)
+                    except (discord.HTTPException, discord.NotFound, discord.Forbidden):
+                        old_channel = None
+                if isinstance(old_channel, (discord.TextChannel, discord.Thread)):
                     try:
                         old_message = await old_channel.fetch_message(old_message_id)
                         await old_message.delete()
                     except (discord.HTTPException, discord.NotFound, discord.Forbidden):
                         pass
-            await delete_application(interaction.user.id)
 
-        channel = interaction.client.get_channel(SUBMIT_CHANNEL_ID)
-        if channel is None:
-            try:
-                channel = await interaction.client.fetch_channel(SUBMIT_CHANNEL_ID)
-            except (discord.HTTPException, discord.NotFound, discord.Forbidden):
-                channel = None
-        if not isinstance(channel, (discord.TextChannel, discord.Thread)):
-            await interaction.response.send_message("❌ Канал для заявок не настроен. Сообщите администрации.", ephemeral=True)
-            return
+            await interaction.followup.send(
+                "✅ Ваша заявка отправлена на рассмотрение. Ожидайте ответа модераторов.",
+                ephemeral=True,
+            )
+            await log_event(
+                "verification_submit",
+                f"{interaction.user.id} submitted application",
+            )
+        except Exception:
+            logger.exception(
+                "Ошибка обработки заявки на вступление: guild=%s user=%s channel=%s",
+                getattr(interaction.guild, "id", None),
+                interaction.user.id,
+                SUBMIT_CHANNEL_ID,
+            )
+            await interaction.followup.send(
+                "❌ Не удалось обработать заявку. Администрация уже получила запись об ошибке; попробуйте позже.",
+                ephemeral=True,
+            )
 
-        answers = [self.q0.value, self.q1.value, self.q2.value, self.q3.value, self.q4.value]
-        questions = [
-            "1. Как вы узнали о нашем сервере?",
-            "2. Что для вас лично означает «фурри-фэндом»?",
-            "3. Вас начнут оскорблять в чате — ваши действия?",
-            "4. Есть ли у вас фурсона? Если есть, расскажите:",
-            "5. Ознакомились ли вы с правилами сервера?",
-        ]
-        body = "\n\n".join(f"**{question}**\n{answer[:1000] or '—'}" for question, answer in zip(questions, answers))
-        panel = discord.ui.LayoutView(timeout=None)
-        panel.add_item(discord.ui.Container(
-            discord.ui.TextDisplay(f"## 📩 Новая заявка на вступление\n**Участник:** {interaction.user.mention}\n\n{body}\n\n-# ID пользователя: {interaction.user.id}"),
-            discord.ui.Separator(),
-            discord.ui.ActionRow(
-                VerificationDecisionButton(interaction.user.id, True),
-                VerificationDecisionButton(interaction.user.id, False),
-            ),
-            accent_colour=discord.Colour(int(main_color())),
-        ))
-        allowed = discord.AllowedMentions(roles=True, users=False, everyone=False)
-        content = f"<@&{MODERATION_ROLE_ID}>" if MODERATION_ROLE_ID else None
-        message = await channel.send(content=content, view=panel, allowed_mentions=allowed)
-        await save_application(interaction.user.id, message.id, channel.id)
-        await interaction.response.send_message("✅ Ваша заявка отправлена на рассмотрение. Ожидайте ответа модераторов.", ephemeral=True)
-        await log_event("verification_submit", f"{interaction.user.id} submitted application")
 
 
 class VerificationDecisionButton(discord.ui.Button):
