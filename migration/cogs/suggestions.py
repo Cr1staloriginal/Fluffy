@@ -1,4 +1,5 @@
 import discord
+from migration.components import embed_to_layout
 from discord.ext import commands
 import aiosqlite
 import os
@@ -117,7 +118,7 @@ class SuggestionModal(discord.ui.Modal):
         embed.add_field(name="👎", value="0", inline=True)
         embed.set_footer(text="Голосуйте кнопками ниже")
         view = SuggestionView(suggestion_id, inter.user.id)
-        await inter.response.send_message(embed=embed, view=view)
+        await inter.response.send_message(view=embed_to_layout(embed), view=view)
         message = await inter.original_message()
         await save_suggestion_message(suggestion_id, message.channel.id, message.id)
 
@@ -146,7 +147,7 @@ class SuggestionView(discord.ui.View):
         embed.add_field(name="👍", value=str(up), inline=True)
         embed.add_field(name="👎", value=str(down), inline=True)
         embed.set_footer(text="Голосуйте кнопками ниже")
-        await inter.message.edit(embed=embed, view=self)
+        await inter.message.edit(view=embed_to_layout(embed), view=self)
 
     @discord.ui.button(label="👍", style=discord.ButtonStyle.success, custom_id="fluffy:suggestion:upvote")
     async def upvote_button(self, button: discord.ui.Button, inter: discord.Interaction):
@@ -219,7 +220,7 @@ class ActionSelectView(discord.ui.View):
         embed.add_field(name="👍 Поддержало", value=str(up), inline=True)
         embed.add_field(name="👎 Против", value=str(down), inline=True)
         embed.set_footer(text=f"Решение принял: {inter.user.display_name}")
-        await inter.channel.send(embed=embed)
+        await inter.channel.send(view=embed_to_layout(embed))
         await inter.followup.send(f"✅ Идея #{self.suggestion_id} {status_text.lower()}", ephemeral=True)
         self.stop()
 
