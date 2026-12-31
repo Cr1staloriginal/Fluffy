@@ -118,8 +118,7 @@ class SuggestionModal(discord.ui.Modal):
         embed.add_field(name="👎", value="0", inline=True)
         embed.set_footer(text="Голосуйте кнопками ниже")
         view = SuggestionView(suggestion_id, inter.user.id, embed)
-        await inter.response.send_message(view=view)
-        message = await inter.original_message()
+        message = await inter.followup.send(view=view, ephemeral=False, wait=True)
         await save_suggestion_message(suggestion_id, message.channel.id, message.id)
 
 class SuggestionActionButton(discord.ui.Button):
