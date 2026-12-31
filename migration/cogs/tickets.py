@@ -53,23 +53,22 @@ TICKET_CATEGORIES = (
 class TicketModal(discord.ui.Modal):
     def __init__(self, category: str):
         self.category = category
-        components = [
-            discord.ui.TextInput(
-                label="Причина обращения",
-                style=discord.TextInputStyle.paragraph,
-                placeholder="Опишите проблему или вопрос...",
-                custom_id="ticket_reason",
-                required=True,
-                max_length=1000,
-            )
-        ]
-        super().__init__(title=f"Тикет: {category}"[:45], components=components)
+        super().__init__(title=f"Тикет: {category}"[:45], timeout=300)
+        self.reason_input = discord.ui.TextInput(
+            label="Причина обращения",
+            style=discord.TextStyle.paragraph,
+            placeholder="Опишите проблему или вопрос...",
+            custom_id="ticket_reason",
+            required=True,
+            max_length=1000,
+        )
+        self.add_item(self.reason_input)
 
-    async def callback(self, interaction: discord.Interaction):
-        await interaction.response.defer(ephemeral=True)
-        reason = interaction.text_values.get("ticket_reason", "Не указана").strip()
+    async def on_submit(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        reason = self.reason_input.value.strip()
         guild = interaction.guild
-        author = interaction.author
+        author = interaction.user
 
         if guild is None or author is None:
             await interaction.edit_original_response(content="❌ Не удалось определить сервер или автора обращения.")
@@ -459,7 +458,12 @@ class Tickets(commands.Cog):
     )
     @commands.has_permissions(administrator=True)
     async def setup_tickets(self, inter: discord.Interaction):
-        await inter.response.send_message(view=CreateTicketView())
+        # Сразу подтверждаем slash-взаимодействие, затем редактируем исходный ответ.
+        await inter.response.defer(ephemeral=True, thinking=True)
+        await inter.edit_original_response(
+            content="✅ Панель создания тикетов опубликована.",
+            view=CreateTicketView(),
+        )
 
 
 
