@@ -17,6 +17,92 @@ from utils.guild_guard import is_allowed_guild
 logger = logging.getLogger(__name__)
 
 
+class _ContextResponse:
+    """Совместимый интерфейс ответа для гибридных команд discord.py."""
+
+    def __init__(self, ctx: "FluffyContext") -> None:
+        self.ctx = ctx
+
+    def is_done(self) -> bool:
+        interaction = self.ctx.interaction
+        return interaction.response.is_done() if interaction is not None else False
+
+    async def send_message(self, *args, **kwargs):
+        interaction = self.ctx.interaction
+        if interaction is not None:
+            return await interaction.response.send_message(*args, **kwargs)
+        kwargs.pop("ephemeral", None)
+        return await self.ctx.send(*args, **kwargs)
+
+    async def defer(self, *, ephemeral: bool = False, thinking: bool = False):
+        interaction = self.ctx.interaction
+        if interaction is not None:
+            return await interaction.response.defer(ephemeral=ephemeral, thinking=thinking)
+        self.ctx._fluffy_deferred = True
+        return None
+
+    async def edit_message(self, *args, **kwargs):
+        interaction = self.ctx.interaction
+        if interaction is not None:
+            return await interaction.response.edit_message(*args, **kwargs)
+        return await self.ctx.send(*args, **kwargs)
+
+
+class _ContextFollowup:
+    """Перенаправляет followup-ответы в Interaction или обычный канал."""
+
+    def __init__(self, ctx: "FluffyContext") -> None:
+        self.ctx = ctx
+
+    async def send(self, *args, **kwargs):
+        interaction = self.ctx.interaction
+        if interaction is not None:
+            return await interaction.followup.send(*args, **kwargs)
+        kwargs.pop("ephemeral", None)
+        return await self.ctx.send(*args, **kwargs)
+
+
+class FluffyContext(commands.Context):
+    """Адаптер, позволяющий старым callback-функциям работать с discord.py Context."""
+
+    @property
+    def user(self):
+        return self.author
+
+    @property
+    def response(self):
+        return _ContextResponse(self)
+
+    @property
+    def followup(self):
+        return _ContextFollowup(self)
+
+    @property
+    def id(self) -> int:
+        return self.interaction.id if self.interaction is not None else self.message.id
+
+    async def edit_original_response(self, *args, **kwargs):
+        if self.interaction is not None:
+            return await self.interaction.edit_original_response(*args, **kwargs)
+        return await self.send(*args, **kwargs)
+
+    async def original_response(self):
+        if self.interaction is not None:
+            return await self.interaction.original_response()
+        return self.message
+
+    async def delete_original_response(self):
+        if self.interaction is not None:
+            return await self.interaction.delete_original_response()
+        return await self.message.delete()
+
+    def __getattr__(self, name: str):
+        interaction = self.interaction
+        if interaction is not None and hasattr(interaction, name):
+            return getattr(interaction, name)
+        raise AttributeError(name)
+
+
 class FluffyBot(commands.Bot):
     """Клиент Fluffy с ограничением на единственный разрешённый сервер."""
 
@@ -27,6 +113,7 @@ class FluffyBot(commands.Bot):
         intents.voice_states = True
         super().__init__(
             command_prefix=commands.when_mentioned,
+            context_cls=FluffyContext,
             intents=intents,
             allowed_mentions=discord.AllowedMentions(
                 everyone=False, roles=True, users=True, replied_user=False
