@@ -170,11 +170,7 @@ class Winter(commands.Cog):
         pass
 
     @winter.command(name="join", description="Присоединиться к зимней команде")
-    async def join(self, inter, команда: str = str = 
-        discord.OptionChoice("Ледяные ❄️", "frost"),
-        discord.OptionChoice("Огненные 🔥", "flame"),
-        discord.OptionChoice("Звёздные 🌌", "stars"),
-    ])):
+    async def join(self, inter, команда: str):
         if inter.guild is None:
             return await inter.response.send_message("Команда доступна только на сервере.", ephemeral=True)
         event = await get_event(inter.guild.id)
@@ -195,13 +191,7 @@ class Winter(commands.Cog):
         await self.refresh(inter.guild.id)
 
     @winter.command(name="decorate", description="Повесить украшение на общую ёлку")
-    async def decorate(self, inter, украшение: str = str = 
-        discord.OptionChoice("Шарик 🔴", "bauble"),
-        discord.OptionChoice("Гирлянда 💡", "garland"),
-        discord.OptionChoice("Звезда ⭐", "star"),
-        discord.OptionChoice("Бантик 🎀", "bow"),
-        discord.OptionChoice("Снежинка ❄️", "snowflake"),
-    ])):
+    async def decorate(self, inter, украшение: str):
         await self.apply_decoration(inter, украшение)
 
     async def apply_decoration(self, inter, key):
