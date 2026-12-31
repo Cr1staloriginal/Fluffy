@@ -204,7 +204,9 @@ class TicketCategoryView(discord.ui.LayoutView):
     def __init__(self):
         super().__init__(timeout=300)
         self.add_item(discord.ui.Container(
-            discord.ui.TextDisplay("## 🎫 Категория обращения\nВыбери, с чем нужна помощь."),
+            discord.ui.TextDisplay("## 🎫 Категория обращения"),
+            discord.ui.Separator(),
+            discord.ui.TextDisplay("Выбери, с чем нужна помощь."),
             discord.ui.ActionRow(TicketCategorySelect()),
         ))
 
@@ -402,8 +404,9 @@ class CreateTicketView(discord.ui.LayoutView):
     def __init__(self):
         super().__init__(timeout=None)
         self.add_item(discord.ui.Container(
+            discord.ui.TextDisplay("## 🎫 Центр обращений"),
+            discord.ui.Separator(),
             discord.ui.TextDisplay(
-                "## 🎫 Центр обращений\n"
                 "Создай тикет, выбери категорию и опиши вопрос.\n"
                 "Персонал сможет взять обращение в работу и закрыть его после решения."
             ),
