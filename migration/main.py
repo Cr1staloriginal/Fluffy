@@ -42,6 +42,7 @@ DEFAULT_EXTENSIONS = (
     "migration.cogs.giveaways",
     "migration.cogs.music",
     "migration.cogs.integrations",
+    "migration.cogs.temporary_voice",
 )
 
 async def main() -> None:
