@@ -74,28 +74,28 @@ async def add_or_update_vote(suggestion_id: int, user_id: int, vote: str):
         await db.commit()
 
 async def get_author_name(author_id: int, bot):
-    user = await bot.get_user(author_id)
+    user = bot.get_user(author_id)
     return user.display_name if user else f"User {author_id}"
 
 class SuggestionModal(discord.ui.Modal):
     def __init__(self):
-        components = [
-            discord.ui.TextInput(
-                label="Текст идеи",
-                style=discord.TextInputStyle.paragraph,
-                placeholder="Опишите вашу идею...",
-                custom_id="suggestion_text",
-                required=True,
-                max_length=1000
-            )
-        ]
-        super().__init__(title="📝 Новая идея", components=components)
+        super().__init__(title="📝 Новая идея", timeout=300)
+        self.suggestion_input = discord.ui.TextInput(
+            label="Текст идеи",
+            style=discord.TextStyle.paragraph,
+            placeholder="Опишите вашу идею...",
+            custom_id="suggestion_text",
+            required=True,
+            max_length=1000,
+        )
+        self.add_item(self.suggestion_input)
 
-    async def callback(self, inter: discord.Interaction):
+    async def on_submit(self, inter: discord.Interaction):
+        await inter.response.defer(ephemeral=True, thinking=True)
         await init_tables()
-        text = inter.text_values.get("suggestion_text", "").strip()
+        text = self.suggestion_input.value.strip()
         if not text:
-            await inter.response.send_message("❌ Текст не может быть пустым.", ephemeral=True)
+            await inter.followup.send("❌ Текст не может быть пустым.", ephemeral=True)
             return
 
         async with aiosqlite.connect(str(DB_PATH)) as db:
@@ -104,7 +104,7 @@ class SuggestionModal(discord.ui.Modal):
             suggestion_id = cursor.lastrowid
 
         if suggestion_id is None:
-            await inter.response.send_message("❌ Не удалось создать предложение.", ephemeral=True)
+            await inter.followup.send("❌ Не удалось создать предложение.", ephemeral=True)
             return
 
         embed = discord.Embed(
@@ -118,8 +118,7 @@ class SuggestionModal(discord.ui.Modal):
         embed.add_field(name="👎", value="0", inline=True)
         embed.set_footer(text="Голосуйте кнопками ниже")
         view = SuggestionView(suggestion_id, inter.user.id, embed)
-        await inter.response.send_message(view=view)
-        message = await inter.original_message()
+        message = await inter.followup.send(view=view, ephemeral=False, wait=True)
         await save_suggestion_message(suggestion_id, message.channel.id, message.id)
 
 class SuggestionActionButton(discord.ui.Button):
