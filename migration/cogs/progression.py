@@ -5,6 +5,7 @@ import logging
 import random
 
 import discord
+from migration.components import embed_to_layout
 from discord.ext import commands
 
 from utils.colors import main_color
@@ -94,7 +95,7 @@ class Progression(commands.Cog):
         )
         embed.add_field(name="Учтённые сообщения", value=str(data["messages_count"]), inline=True)
         embed.set_footer(text="Опыт начисляется не чаще одного раза в минуту.")
-        await inter.response.send_message(embed=embed, ephemeral=True)
+        await inter.response.send_message(view=embed_to_layout(embed), ephemeral=True)
 
     @commands.hybrid_command(name="топ", description="🏆 Рейтинг участников по опыту на сервере")
     async def leaderboard(self, inter: discord.Interaction):
@@ -115,7 +116,7 @@ class Progression(commands.Cog):
                 medal = medals[index - 1] if index <= 3 else f"{index}."
                 lines.append(f"{medal} **{name}** — уровень {level} · {xp} XP")
             embed.description = "\n".join(lines)
-        await inter.response.send_message(embed=embed)
+        await inter.response.send_message(view=embed_to_layout(embed))
 
     @commands.hybrid_command(name="достижения", description="🎖️ Посмотреть достижения участника")
     async def achievements(
@@ -137,7 +138,7 @@ class Progression(commands.Cog):
                 f"🏅 **{ACHIEVEMENT_LABELS.get(key, key)}** · {earned_at[:10]}"
                 for key, earned_at in rows
             )
-        await inter.response.send_message(embed=embed, ephemeral=True)
+        await inter.response.send_message(view=embed_to_layout(embed), ephemeral=True)
 
 
 async def setup(bot: commands.Bot):
