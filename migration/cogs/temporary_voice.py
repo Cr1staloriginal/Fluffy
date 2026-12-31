@@ -146,10 +146,10 @@ class TemporaryVoicePanel(discord.ui.LayoutView):
                 reason=f"Изменение доступа к комнате владельжем {inter.user.id}",
             )
         except discord.HTTPException:
-            await inter.response.send_message("❌ Не удалось изменить доступ к комнате. Проверь права Fluffy.")
+            await inter.response.send_message("❌ Не удалось изменить доступ к комнате. Проверь права Fluffy.", ephemeral=True)
             return
         state = "открыта" if is_closed else "закрыта"
-        await inter.response.send_message(f"✅ Комната теперь {state}.")
+        await inter.response.send_message(f"✅ Комната теперь {state}.", ephemeral=True)
 
     async def limit_button(self, button: discord.ui.Button, inter: discord.Interaction):
         if await self.cog.get_controlled_room(inter) is not None:
@@ -178,10 +178,10 @@ class TemporaryVoicePanel(discord.ui.LayoutView):
         try:
             await room.delete(reason=f"Владелец {inter.user.id} удалил временную комнату")
         except discord.HTTPException:
-            await inter.response.send_message("❌ Не удалось удалить комнату. Проверь права Fluffy.")
+            await inter.response.send_message("❌ Не удалось удалить комнату. Проверь права Fluffy.", ephemeral=True)
             return
         await self.cog.remove_room(room.id)
-        await inter.response.send_message("✅ Комната удалена.")
+        await inter.response.send_message("✅ Комната удалена.", ephemeral=True)
 
 
 class TemporaryVoiceRooms(commands.Cog):
