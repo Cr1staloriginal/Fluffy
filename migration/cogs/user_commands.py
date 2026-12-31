@@ -15,7 +15,7 @@ class UserCommands(commands.Cog):
         self.bot = bot
 
     # ====================== ГРУППА: ФУРРИ ======================
-    @commands.hybrid_command(name="фурри", description="🐾 Набор фурри-команд для взаимодействия")
+    @commands.hybrid_group(name="фурри", description="🐾 Набор фурри-команд для взаимодействия")
     async def furry(self, inter: discord.Interaction):
         pass
 
@@ -276,7 +276,7 @@ class UserCommands(commands.Cog):
         await inter.edit_original_response(result)
 
     # ====================== ГРУППА: ИНФОРМАЦИЯ ======================
-    @commands.hybrid_command(name="инфо", description="ℹ️ Информационные команды")
+    @commands.hybrid_group(name="инфо", description="ℹ️ Информационные команды")
     async def info(self, inter: discord.Interaction):
         pass
 
@@ -401,7 +401,7 @@ class UserCommands(commands.Cog):
         await inter.response.send_message(f"🏓 Понг! Задержка: **{latency_ms} мс**")
 
     # ====================== ГРУППА: РАЗВЛЕЧЕНИЯ ======================
-    @commands.hybrid_command(name="развлечения", description="🎉 Развлекательные команды")
+    @commands.hybrid_group(name="развлечения", description="🎉 Развлекательные команды")
     async def fun(self, inter: discord.Interaction):
         pass
 
@@ -563,7 +563,7 @@ class UserCommands(commands.Cog):
         await inter.edit_original_response(embed=embed)
 
     # ====================== ГРУППА: ИГРЫ ======================
-    @commands.hybrid_command(name="игры", description="🎮 Игры с ботом")
+    @commands.hybrid_group(name="игры", description="🎮 Игры с ботом")
     async def games(self, inter: discord.Interaction):
         pass
 
