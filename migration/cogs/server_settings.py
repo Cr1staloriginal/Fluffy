@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime
 
 import discord
+from migration.components import embed_to_layout
 from discord.ext import commands
 
 
@@ -93,7 +94,7 @@ class ServerSettings(commands.Cog):
             for key, value in list(settings.items())[:25]:
                 label = SETTING_LABELS.get(key, key)
                 embed.add_field(name=label, value=value[:900], inline=False)
-        await inter.response.send_message(embed=embed, ephemeral=True)
+        await inter.response.send_message(view=embed_to_layout(embed), ephemeral=True)
 
     @settings.command(name="установить", description="Задать настройку для этого сервера")
     @commands.has_guild_permissions(manage_guild=True)
