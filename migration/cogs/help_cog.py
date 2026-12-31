@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import discord
+from migration.components import embed_to_layout
 from discord.ext import commands
 
 
@@ -79,7 +80,7 @@ class HelpCog(commands.Cog):
             if len(embed.fields) >= 25:
                 break
         embed.set_footer(text=f"Запросил: {inter.user.display_name}")
-        await inter.response.send_message(embed=embed, ephemeral=True)
+        await inter.response.send_message(view=embed_to_layout(embed), ephemeral=True)
 
     @commands.hybrid_command(name="помощь", description="❓ Подробная помощь по slash-команде")
     async def command_help(
@@ -118,7 +119,7 @@ class HelpCog(commands.Cog):
             embed.add_field(name="Параметры", value="\n".join(lines)[:1024], inline=False)
         command_description = getattr(command, "description", "") or ""
         embed.add_field(name="Категория", value=category_for(command.name, command_description), inline=False)
-        await inter.response.send_message(embed=embed, ephemeral=True)
+        await inter.response.send_message(view=embed_to_layout(embed), ephemeral=True)
 
 
 async def setup(bot: commands.Bot):
