@@ -165,7 +165,7 @@ class Winter(commands.Cog):
         self.bot.add_view(self.view)
         logger.info("Fluffy Winter: схема и постоянные кнопки загружены")
 
-    @commands.hybrid_command(name="winter", description="🎄 Зимнее событие Fluffy Town")
+    @commands.hybrid_group(name="winter", description="🎄 Зимнее событие Fluffy Town")
     async def winter(self, inter):
         pass
 
