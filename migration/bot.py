@@ -1,6 +1,5 @@
 """Production Discord.py-клиент Fluffy с ограничением на Fluffy Town."""
- 
-"""
+
 from __future__ import annotations
 
 import logging
