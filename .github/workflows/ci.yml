@@ -68,9 +68,11 @@ jobs:
           import os
           from migration.main import DEFAULT_EXTENSIONS
           from migration.bot import FluffyBot
+          from database import init_db
 
           async def check_extensions():
               os.environ["FLUFFY_DISCORD_PY_EXTENSIONS"] = ",".join(DEFAULT_EXTENSIONS)
+              await init_db()
               bot = FluffyBot()
               try:
                   await bot.setup_hook()
