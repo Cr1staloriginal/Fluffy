@@ -50,6 +50,7 @@ jobs:
               "migration.cogs.seasonal", "migration.cogs.auto_messages",
               "migration.cogs.economy", "migration.cogs.suggestions",
               "migration.cogs.giveaways", "migration.cogs.music",
+              "migration.cogs.integrations",
           ]
           for module in modules:
               importlib.import_module(module)
