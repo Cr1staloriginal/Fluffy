@@ -21,7 +21,7 @@ class UserCommands(commands.Cog):
     async def furry(self, inter: discord.Interaction):
         pass
 
-    @furry.sub_command(name="вилять", description="🐕 Вильнуть хвостом")
+    @furry.command(name="вилять", description="🐕 Вильнуть хвостом")
     async def wag(self, inter: discord.Interaction):
         await inter.response.defer()
         responses = [
@@ -33,7 +33,7 @@ class UserCommands(commands.Cog):
         ]
         await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="мурчать", description="😸 Замурчать от удовольствия")
+    @furry.command(name="мурчать", description="😸 Замурчать от удовольствия")
     async def purr(self, inter: discord.Interaction):
         await inter.response.defer()
         responses = [
@@ -45,7 +45,7 @@ class UserCommands(commands.Cog):
         ]
         await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="лаять", description="🐺 Гавкнуть")
+    @furry.command(name="лаять", description="🐺 Гавкнуть")
     async def bark(self, inter: discord.Interaction):
         await inter.response.defer()
         responses = [
@@ -57,7 +57,7 @@ class UserCommands(commands.Cog):
         ]
         await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="выть", description="🌕 Поволчьи на луну")
+    @furry.command(name="выть", description="🌕 Поволчьи на луну")
     async def howl(self, inter: discord.Interaction):
         await inter.response.defer()
         responses = [
@@ -69,7 +69,7 @@ class UserCommands(commands.Cog):
         ]
         await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="почесать", description="🐾 Почесать за ушком (себя или друга)")
+    @furry.command(name="почесать", description="🐾 Почесать за ушком (себя или друга)")
     async def scratch(self, inter: discord.Interaction, member: discord.Member = None):
         await inter.response.defer()
         target = member or inter.user
@@ -87,7 +87,7 @@ class UserCommands(commands.Cog):
             ]
         await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="обнюхать", description="👃 Обнюхать участника (фурри-приветствие)")
+    @furry.command(name="обнюхать", description="👃 Обнюхать участника (фурри-приветствие)")
     async def sniff(self, inter: discord.Interaction, member: discord.Member):
         await inter.response.defer()
         responses = [
@@ -98,7 +98,7 @@ class UserCommands(commands.Cog):
         ]
         await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="лизнуть", description="👅 Лизнуть друга")
+    @furry.command(name="лизнуть", description="👅 Лизнуть друга")
     async def lick(self, inter: discord.Interaction, member: discord.Member):
         await inter.response.defer()
         if member == inter.user:
@@ -111,7 +111,7 @@ class UserCommands(commands.Cog):
             ]
             await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="играть", description="🎾 Поиграть с участником")
+    @furry.command(name="играть", description="🎾 Поиграть с участником")
     async def play(self, inter: discord.Interaction, member: discord.Member):
         await inter.response.defer()
         if member == inter.user:
@@ -125,7 +125,7 @@ class UserCommands(commands.Cog):
             ]
             await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="укусить", description="🦷 Легко укусить друга (игра)")
+    @furry.command(name="укусить", description="🦷 Легко укусить друга (игра)")
     async def bite(self, inter: discord.Interaction, member: discord.Member):
         await inter.response.defer()
         if member == inter.user:
@@ -139,7 +139,7 @@ class UserCommands(commands.Cog):
             ]
             await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="обнимать", description="🤗 Обнять по-фурри-дружески")
+    @furry.command(name="обнимать", description="🤗 Обнять по-фурри-дружески")
     async def furry_hug(self, inter: discord.Interaction, member: discord.Member):
         await inter.response.defer()
         if member == inter.user:
@@ -152,7 +152,7 @@ class UserCommands(commands.Cog):
             ]
             await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="утешить", description="🤗 Утешить друга")
+    @furry.command(name="утешить", description="🤗 Утешить друга")
     async def comfort(self, inter: discord.Interaction, member: discord.Member):
         await inter.response.defer()
         if member == inter.user:
@@ -166,7 +166,7 @@ class UserCommands(commands.Cog):
             ]
             await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="спать", description="😴 Свернуться калачиком и уснуть")
+    @furry.command(name="спать", description="😴 Свернуться калачиком и уснуть")
     async def sleep(self, inter: discord.Interaction):
         await inter.response.defer()
         responses = [
@@ -177,7 +177,7 @@ class UserCommands(commands.Cog):
         ]
         await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="прыгнуть", description="🐇 Прыгнуть от радости")
+    @furry.command(name="прыгнуть", description="🐇 Прыгнуть от радости")
     async def jump(self, inter: discord.Interaction):
         await inter.response.defer()
         responses = [
@@ -188,7 +188,7 @@ class UserCommands(commands.Cog):
         ]
         await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="фыркнуть", description="😤 Фыркнуть с недовольством")
+    @furry.command(name="фыркнуть", description="😤 Фыркнуть с недовольством")
     async def snort(self, inter: discord.Interaction):
         await inter.response.defer()
         responses = [
@@ -199,7 +199,7 @@ class UserCommands(commands.Cog):
         ]
         await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="уйти", description="🚪 Объявить, что вы отходите")
+    @furry.command(name="уйти", description="🚪 Объявить, что вы отходите")
     async def leave(self, inter: discord.Interaction, причина: str = "ненадолго"):
         await inter.response.defer()
         responses = [
@@ -209,7 +209,7 @@ class UserCommands(commands.Cog):
         ]
         await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="покормить", description="🍲 Покормить участника")
+    @furry.command(name="покормить", description="🍲 Покормить участника")
     async def feed(self, inter: discord.Interaction, member: discord.Member):
         await inter.response.defer()
         food = ["сочное яблоко 🍎", "ароматный суп 🥣", "блюдо с рыбой 🐟", "миску каши 🥣", "вкусное печенье 🍪"]
@@ -219,7 +219,7 @@ class UserCommands(commands.Cog):
         else:
             await inter.edit_original_response(f"{inter.user.mention} угощает {member.mention} {item}. Приятного аппетита!")
 
-    @furry.sub_command(name="подарок", description="🎁 Сделать случайный подарок участнику")
+    @furry.command(name="подарок", description="🎁 Сделать случайный подарок участнику")
     async def gift(self, inter: discord.Interaction, member: discord.Member):
         await inter.response.defer()
         gifts = ["пушистую игрушку 🧸", "букет полевых цветов 🌼", "звёздочку с неба ✨", "коробку конфет 🍬", "открытку с тёплыми словами 💌"]
@@ -229,7 +229,7 @@ class UserCommands(commands.Cog):
         else:
             await inter.edit_original_response(f"{inter.user.mention} дарит {member.mention} {present}! 🎁")
 
-    @furry.sub_command(name="съесть", description="🍽️ Съесть другого участника (в шутку)")
+    @furry.command(name="съесть", description="🍽️ Съесть другого участника (в шутку)")
     async def eat(self, inter: discord.Interaction, member: discord.Member):
         await inter.response.defer()
         if member == inter.user:
@@ -244,7 +244,7 @@ class UserCommands(commands.Cog):
             ]
             await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="облизать", description="👅 Облизать друга")
+    @furry.command(name="облизать", description="👅 Облизать друга")
     async def lick_enhanced(self, inter: discord.Interaction, member: discord.Member = None):
         await inter.response.defer()
         target = member or inter.user
@@ -257,7 +257,7 @@ class UserCommands(commands.Cog):
             ]
             await inter.edit_original_response(random.choice(responses))
 
-    @furry.sub_command(name="имя_фурсоны", description="🏷️ Сгенерировать случайное имя для фурсоны")
+    @furry.command(name="имя_фурсоны", description="🏷️ Сгенерировать случайное имя для фурсоны")
     async def fursona_name(self, inter: discord.Interaction):
         await inter.response.defer()
         prefixes = ["Пушист", "Мохнат", "Хвостат", "Злат", "Серебр", "Огне", "Ледяной", "Мягколап"]
@@ -265,7 +265,7 @@ class UserCommands(commands.Cog):
         name = random.choice(prefixes) + random.choice(suffixes) + random.choice(["", "ик", "ка", "ок", "иш"])
         await inter.edit_original_response(f"🏷️ Предлагаю имя для твоей фурсоны: **{name.capitalize()}**")
 
-    @furry.sub_command(name="фурсона", description="🎭 Сгенерировать случайную фурсону")
+    @furry.command(name="фурсона", description="🎭 Сгенерировать случайную фурсону")
     async def fursona(self, inter: discord.Interaction):
         await inter.response.defer()
         species = ["волк", "лиса", "кошка", "собака", "дракон", "енот", "кролик", "медведь", "птица", "олень", "фелин", "канид"]
@@ -282,7 +282,7 @@ class UserCommands(commands.Cog):
     async def info(self, inter: discord.Interaction):
         pass
 
-    @info.sub_command(name="аватар", description="🖼️ Показать аватар пользователя")
+    @info.command(name="аватар", description="🖼️ Показать аватар пользователя")
     async def avatar(self, inter: discord.Interaction, member: discord.Member = None):
         user = member or inter.user
         embed = discord.Embed(
@@ -292,7 +292,7 @@ class UserCommands(commands.Cog):
         embed.set_image(url=user.display_avatar.url)
         await inter.response.send_message(embed=embed)
 
-    @info.sub_command(name="сервер", description="📊 Информация о сервере")
+    @info.command(name="сервер", description="📊 Информация о сервере")
     async def server_info(self, inter: discord.Interaction):
         await inter.response.defer()
         guild = inter.guild
@@ -315,7 +315,7 @@ class UserCommands(commands.Cog):
         embed.add_field(name="🔖 ID", value=guild.id, inline=True)
         await inter.edit_original_response(embed=embed)
 
-    @info.sub_command(name="пользователь", description="👤 Подробная информация о пользователе")
+    @info.command(name="пользователь", description="👤 Подробная информация о пользователе")
     async def user_info(self, inter: discord.Interaction, member: discord.Member = None):
         await inter.response.defer()
         import aiosqlite
@@ -351,9 +351,9 @@ class UserCommands(commands.Cog):
         embed.add_field(name="🍪 Печенек", value=cookies, inline=True)
         await inter.edit_original_response(embed=embed)
 
-    @info.sub_command(name="топ", description="🏆 Топ участников по активности")
+    @info.command(name="топ", description="🏆 Топ участников по активности")
     async def leaderboard(self, inter: discord.Interaction,
-                          тип: str = _param(choices=["сообщения", "голос", "печеньки"])):
+                          тип: str):
         await inter.response.defer()
         import aiosqlite
         from database import DB_PATH
@@ -392,12 +392,12 @@ class UserCommands(commands.Cog):
         embed.description = "\n".join(desc)
         await inter.edit_original_response(embed=embed)
 
-    @info.sub_command(name="время", description="🕒 Текущее время по Москве")
+    @info.command(name="время", description="🕒 Текущее время по Москве")
     async def time(self, inter: discord.Interaction):
         now = datetime.datetime.now(MOSCOW_TZ)
         await inter.response.send_message(f"🕒 Текущее московское время: **{now.strftime('%H:%M:%S')}**")
 
-    @info.sub_command(name="пинг", description="📡 Проверить задержку бота")
+    @info.command(name="пинг", description="📡 Проверить задержку бота")
     async def ping(self, inter: discord.Interaction):
         latency_ms = round(self.bot.latency * 1000)
         await inter.response.send_message(f"🏓 Понг! Задержка: **{latency_ms} мс**")
@@ -407,7 +407,7 @@ class UserCommands(commands.Cog):
     async def fun(self, inter: discord.Interaction):
         pass
 
-    @fun.sub_command(name="мило", description="🌸 Получить милую фразу с ником участника")
+    @fun.command(name="мило", description="🌸 Получить милую фразу с ником участника")
     async def cute(self, inter: discord.Interaction, member: discord.Member = None):
         target = member or inter.user
         phrase_template = await get_random_phrase()
@@ -417,7 +417,7 @@ class UserCommands(commands.Cog):
             text = f"{phrase_template} {target.display_name}"
         await inter.response.send_message(text)
 
-    @fun.sub_command(name="комплимент", description="💖 Получить милый комплимент")
+    @fun.command(name="комплимент", description="💖 Получить милый комплимент")
     async def compliment(self, inter: discord.Interaction, member: discord.Member = None):
         await inter.response.defer()
         target = member or inter.user
@@ -432,7 +432,7 @@ class UserCommands(commands.Cog):
         ]
         await inter.edit_original_response(random.choice(compliments))
 
-    @fun.sub_command(name="шутка", description="😂 Случайная шутка (фурри-тематика)")
+    @fun.command(name="шутка", description="😂 Случайная шутка (фурри-тематика)")
     async def joke(self, inter: discord.Interaction):
         await inter.response.defer()
         jokes = [
@@ -444,7 +444,7 @@ class UserCommands(commands.Cog):
         ]
         await inter.edit_original_response(random.choice(jokes))
 
-    @fun.sub_command(name="факт", description="📖 Случайный интересный факт")
+    @fun.command(name="факт", description="📖 Случайный интересный факт")
     async def fact(self, inter: discord.Interaction):
         await inter.response.defer()
         facts = [
@@ -457,7 +457,7 @@ class UserCommands(commands.Cog):
         ]
         await inter.edit_original_response(f"📌 {random.choice(facts)}")
 
-    @fun.sub_command(name="предсказание", description="🔮 Бот предскажет ваше будущее")
+    @fun.command(name="предсказание", description="🔮 Бот предскажет ваше будущее")
     async def fortune(self, inter: discord.Interaction):
         await inter.response.defer()
         fortunes = [
@@ -472,7 +472,7 @@ class UserCommands(commands.Cog):
         ]
         await inter.edit_original_response(f"🔮 {random.choice(fortunes)}")
 
-    @fun.sub_command(name="погода", description="☀️ Погода в фурри-городке")
+    @fun.command(name="погода", description="☀️ Погода в фурри-городке")
     async def weather(self, inter: discord.Interaction):
         await inter.response.defer()
         weathers = [
@@ -485,7 +485,7 @@ class UserCommands(commands.Cog):
         ]
         await inter.edit_original_response(f"{random.choice(weathers)}")
 
-    @fun.sub_command(name="лакомство", description="🍪 Угостить себя или друга")
+    @fun.command(name="лакомство", description="🍪 Угостить себя или друга")
     async def treat(self, inter: discord.Interaction, member: discord.Member = None):
         await inter.response.defer()
         treats = ["печенье 🍪", "мороженое 🍦", "шоколадку 🍫", "яблоко 🍎", "пирожное 🧁", "конфету 🍬"]
@@ -496,7 +496,7 @@ class UserCommands(commands.Cog):
         else:
             await inter.edit_original_response(f"{inter.user.mention} угощает {target.mention} {treat}! 🎁")
 
-    @fun.sub_command(name="викторина", description="🧠 Случайный вопрос (про фурри)")
+    @fun.command(name="викторина", description="🧠 Случайный вопрос (про фурри)")
     async def quiz(self, inter: discord.Interaction):
         await inter.response.defer()
         questions = [
@@ -511,7 +511,7 @@ class UserCommands(commands.Cog):
         await asyncio.sleep(15)
         await inter.followup.send(f"✅ Правильный ответ: **{correct}**")
 
-    @fun.sub_command(name="таро", description="🔮 Вытянуть карту Таро")
+    @fun.command(name="таро", description="🔮 Вытянуть карту Таро")
     async def tarot(self, inter: discord.Interaction):
         await inter.response.defer()
         cards = [
@@ -546,7 +546,7 @@ class UserCommands(commands.Cog):
         embed.set_footer(text="Будущее не определено, доверяйте своему сердцу ❤️")
         await inter.edit_original_response(embed=embed)
 
-    @fun.sub_command(name="посоветовать", description="🎱 Задать вопрос и получить ответ")
+    @fun.command(name="посоветовать", description="🎱 Задать вопрос и получить ответ")
     async def advise(self, inter: discord.Interaction, вопрос: str):
         await inter.response.defer()
         answers = [
@@ -569,7 +569,7 @@ class UserCommands(commands.Cog):
     async def games(self, inter: discord.Interaction):
         pass
 
-    @games.sub_command(name="рандом", description="🎲 Случайное число от A до B")
+    @games.command(name="рандом", description="🎲 Случайное число от A до B")
     async def random_number(self, inter: discord.Interaction, от: int = 1, до: int = 100):
         if от > до:
             await inter.response.send_message("❌ Число 'от' не может быть больше 'до'.", ephemeral=True)
@@ -577,13 +577,13 @@ class UserCommands(commands.Cog):
         result = random.randint(от, до)
         await inter.response.send_message(f"🎲 Случайное число от {от} до {до}: **{result}**")
 
-    @games.sub_command(name="монетка", description="🪙 Подбросить монетку")
+    @games.command(name="монетка", description="🪙 Подбросить монетку")
     async def coin(self, inter: discord.Interaction):
         result = random.choice(["орёл", "решка"])
         emoji = "🪙" if result == "орёл" else "💿"
         await inter.response.send_message(f"{emoji} Выпал **{result}**!")
 
-    @games.sub_command(name="угадай", description="🎯 Угадай число от 1 до 10")
+    @games.command(name="угадай", description="🎯 Угадай число от 1 до 10")
     async def guess(self, inter: discord.Interaction, число: int):
         secret = random.randint(1, 10)
         if число == secret:
@@ -591,8 +591,8 @@ class UserCommands(commands.Cog):
         else:
             await inter.response.send_message(f"❌ {inter.user.mention}, не угадал. Я загадал {secret}. Попробуй ещё!")
 
-    @games.sub_command(name="кнб", description="✊ Камень, ножницы, бумага (игра с ботом)")
-    async def rps(self, inter: discord.Interaction, выбор: str = _param(choices=["камень", "ножницы", "бумага"])):
+    @games.command(name="кнб", description="✊ Камень, ножницы, бумага (игра с ботом)")
+    async def rps(self, inter: discord.Interaction, выбор: str):
         bot_choice = random.choice(["камень", "ножницы", "бумага"])
         emojis = {"камень": "🪨", "ножницы": "✂️", "бумага": "📄"}
         if выбор == bot_choice:
@@ -603,7 +603,7 @@ class UserCommands(commands.Cog):
             result = "Я выиграл!"
         await inter.response.send_message(f"{emojis[выбор]} ты показал {выбор}\n{emojis[bot_choice]} бот показал {bot_choice}\n**{result}**")
 
-    @games.sub_command(name="кость", description="🎲 Бросить игральную кость (1-6)")
+    @games.command(name="кость", description="🎲 Бросить игральную кость (1-6)")
     async def roll_dice(self, inter: discord.Interaction):
         result = random.randint(1, 6)
         await inter.response.send_message(f"{inter.user.mention} бросает кость... Выпало **{result}**! 🎲")
