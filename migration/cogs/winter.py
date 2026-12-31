@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 
 import aiosqlite
 import discord
+from migration.components import embed_to_layout
 from discord.ext import commands
 
 from database import DB_PATH
@@ -238,7 +239,7 @@ class Winter(commands.Cog):
             if channel is None:
                 channel = await self.bot.fetch_channel(event[1])
             message = await channel.fetch_message(event[2])
-            await message.edit(embed=await make_board(guild_id), view=self.view)
+            await message.edit(view=embed_to_layout(await make_board(guild_id)), view=self.view)
         except (discord.NotFound, discord.Forbidden, discord.HTTPException):
             logger.exception("Не удалось обновить панель Fluffy Winter")
 
@@ -250,7 +251,7 @@ class Winter(commands.Cog):
         event = await get_event(inter.guild.id)
         if not event or not event[0]:
             return await inter.response.send_message("Сначала запусти /winter start.", ephemeral=True)
-        await inter.response.send_message(embed=await make_board(inter.guild.id), view=self.view)
+        await inter.response.send_message(view=embed_to_layout(await make_board(inter.guild.id)), view=self.view)
         message = await inter.original_message()
         async with aiosqlite.connect(str(DB_PATH)) as db:
             await db.execute("UPDATE winter_event SET board_channel_id=?,board_message_id=? WHERE guild_id=?",
@@ -292,7 +293,7 @@ class Winter(commands.Cog):
             f"**{i}.** {TEAMS[t][0]} <@{uid}> — **{pts}** очков · {decor} украш."
             for i, (uid, t, pts, decor) in enumerate(rows, 1)
         ) or "Пока рейтинга нет."
-        await inter.response.send_message(embed=embed)
+        await inter.response.send_message(view=embed_to_layout(embed))
 
     @winter.command(name="start", description="Запустить зимнее событие")
     @commands.has_permissions(manage_guild=True)
