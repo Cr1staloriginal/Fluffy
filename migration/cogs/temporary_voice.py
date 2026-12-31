@@ -38,6 +38,14 @@ def normalize_room_name(value: str) -> str:
     return name[:100]
 
 
+async def send_ephemeral(inter: discord.Interaction, content: str) -> None:
+    """Отправляет приватный ответ до или после подтверждения взаимодействия."""
+    if inter.response.is_done():
+        await inter.followup.send(content, ephemeral=True)
+    else:
+        await inter.response.send_message(content, ephemeral=True)
+
+
 def parse_user_limit(value: str) -> int | None:
     try:
         limit = int(value.strip())
@@ -204,12 +212,12 @@ class TemporaryVoiceRooms(commands.Cog):
         member = cast(discord.Member, inter.user)
         guild = cast(discord.Guild, inter.guild)
         if not member.voice or not member.voice.channel:
-            await inter.response.send_message("❌ Сначала зайди в свою временную голосовую комнату.", ephemeral=True)
+            await send_ephemeral(inter, "❌ Сначала зайди в свою временную голосовую комнату.", ephemeral=True)
             return None
 
         room = member.voice.channel
         if not isinstance(room, discord.VoiceChannel):
-            await inter.response.send_message("❌ Не удалось определить голосовую комнату.", ephemeral=True)
+            await send_ephemeral(inter, "❌ Не удалось определить голосовую комнату.", ephemeral=True)
             return None
 
         async with aiosqlite.connect(str(DB_PATH)) as db:
@@ -220,13 +228,13 @@ class TemporaryVoiceRooms(commands.Cog):
                 row = await cursor.fetchone()
 
         if row is None:
-            await inter.response.send_message("❌ Эта комната не управляется Fluffy.", ephemeral=True)
+            await send_ephemeral(inter, "❌ Эта комната не управляется Fluffy.", ephemeral=True)
             return None
 
         is_owner = row[0] == member.id
         is_admin = member.guild_permissions.administrator
         if not is_owner and not is_admin:
-            await inter.response.send_message("❌ Управлять комнатой может только её владелец или администратор.", ephemeral=True)
+            await send_ephemeral(inter, "❌ Управлять комнатой может только её владелец или администратор.", ephemeral=True)
             return None
         return room
 
@@ -256,32 +264,32 @@ class TemporaryVoiceRooms(commands.Cog):
         if action == "limit":
             limit = parse_user_limit(value)
             if limit is None:
-                await inter.response.send_message("❌ Укажи целое число от 0 до 99. Значение 0 снимает лимит.", ephemeral=True)
+                await send_ephemeral(inter, "❌ Укажи целое число от 0 до 99. Значение 0 снимает лимит.", ephemeral=True)
                 return
             try:
                 await room.edit(user_limit=limit, reason=f"Лимит изменён владельцем {inter.user.id}")
             except discord.HTTPException:
-                await inter.response.send_message("❌ Не удалось изменить лимит. Проверь права Fluffy.", ephemeral=True)
+                await send_ephemeral(inter, "❌ Не удалось изменить лимит. Проверь права Fluffy.", ephemeral=True)
                 return
-            await inter.response.send_message("✅ Лимит снят." if limit == 0 else f"✅ Лимит установлен: {limit}.", ephemeral=True)
+            await send_ephemeral(inter, "✅ Лимит снят." if limit == 0 else f"✅ Лимит установлен: {limit}.", ephemeral=True)
             return
 
         if action == "rename":
             name = normalize_room_name(value)
             if not name:
-                await inter.response.send_message("❌ Название не может быть пустым.", ephemeral=True)
+                await send_ephemeral(inter, "❌ Название не может быть пустым.", ephemeral=True)
                 return
             try:
                 await room.edit(name=name, reason=f"Название изменено владельцем {inter.user.id}")
             except discord.HTTPException:
-                await inter.response.send_message("❌ Не удалось переименовать комнату.", ephemeral=True)
+                await send_ephemeral(inter, "❌ Не удалось переименовать комнату.", ephemeral=True)
                 return
-            await inter.response.send_message(f"✅ Новое название: **{name}**", ephemeral=True)
+            await send_ephemeral(inter, f"✅ Новое название: **{name}**", ephemeral=True)
             return
 
         target_id = parse_member_id(value)
         if target_id is None:
-            await inter.response.send_message("❌ Не удалось распознать участника. Укажи его упоминание или числовой ID.", ephemeral=True)
+            await send_ephemeral(inter, "❌ Не удалось распознать участника. Укажи его упоминание или числовой ID.", ephemeral=True)
             return
         target = inter.guild.get_member(target_id)
         if target is None:
@@ -290,33 +298,33 @@ class TemporaryVoiceRooms(commands.Cog):
             except (discord.NotFound, discord.Forbidden, discord.HTTPException):
                 target = None
         if target is None or target.bot:
-            await inter.response.send_message("❌ Участник не найден на сервере или это бот.", ephemeral=True)
+            await send_ephemeral(inter, "❌ Участник не найден на сервере или это бот.", ephemeral=True)
             return
         if target.id == inter.user.id:
-            await inter.response.send_message("❌ Нельзя выбрать самого себя.", ephemeral=True)
+            await send_ephemeral(inter, "❌ Нельзя выбрать самого себя.", ephemeral=True)
             return
 
         if action == "grant":
             try:
                 await room.set_permissions(target, view_channel=True, connect=True, reason=f"Доступ выдан владельцем {inter.user.id}")
             except discord.HTTPException:
-                await inter.response.send_message("❌ Не удалось выдать доступ. Проверь права Fluffy.", ephemeral=True)
+                await send_ephemeral(inter, "❌ Не удалось выдать доступ. Проверь права Fluffy.", ephemeral=True)
                 return
-            await inter.response.send_message(f"✅ {target.mention} теперь может видеть комнату и подключаться к ней.", ephemeral=True)
+            await send_ephemeral(inter, f"✅ {target.mention} теперь может видеть комнату и подключаться к ней.", ephemeral=True)
             return
 
         if action == "revoke":
             try:
                 await room.set_permissions(target, view_channel=False, connect=False, reason=f"Доступ отозван владельцем {inter.user.id}")
             except discord.HTTPException:
-                await inter.response.send_message("❌ Не удалось забрать доступ. Проверь права Fluffy.", ephemeral=True)
+                await send_ephemeral(inter, "❌ Не удалось забрать доступ. Проверь права Fluffy.", ephemeral=True)
                 return
-            await inter.response.send_message(f"✅ Доступ для {target.mention} закрыт.", ephemeral=True)
+            await send_ephemeral(inter, f"✅ Доступ для {target.mention} закрыт.", ephemeral=True)
             return
 
         if action == "transfer":
             if not target.voice or not target.voice.channel or target.voice.channel.id != room.id:
-                await inter.response.send_message("❌ Новый владелец должен находиться в этой голосовой комнате.", ephemeral=True)
+                await send_ephemeral(inter, "❌ Новый владелец должен находиться в этой голосовой комнате.", ephemeral=True)
                 return
             async with aiosqlite.connect(str(DB_PATH)) as db:
                 await db.execute(
@@ -325,7 +333,7 @@ class TemporaryVoiceRooms(commands.Cog):
                 )
                 await db.commit()
             await self.log_room("👑 Передано владение приватной комнатой", room, inter.user, f"Новый владелец: {target.mention}")
-            await inter.response.send_message(f"👑 Владение комнатой передано {target.mention}.", ephemeral=True)
+            await send_ephemeral(inter, f"👑 Владение комнатой передано {target.mention}.", ephemeral=True)
 
     async def ensure_panel(self):
         if not self.control_channel_id:
