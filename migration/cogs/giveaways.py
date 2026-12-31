@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 import aiosqlite
 import discord
+from migration.components import embed_to_layout
 from discord.ext import commands, tasks
 
 from database import DB_PATH
@@ -108,7 +109,7 @@ class Giveaways(commands.Cog):
         )
         embed.set_footer(text="Участие бесплатное. Не отправляй никому пароли или коды.")
         await inter.response.send_message("Создаю розыгрыш…", ephemeral=True)
-        message = await inter.channel.send(embed=embed, view=GiveawayView(self))
+        message = await inter.channel.send(view=embed_to_layout(embed), view=GiveawayView(self))
         async with aiosqlite.connect(str(DB_PATH)) as db:
             await db.execute(
                 """INSERT INTO giveaways(message_id, guild_id, channel_id, prize, ends_at, winners_count)
@@ -151,7 +152,7 @@ class Giveaways(commands.Cog):
                             description=f"**Приз:** {prize}\n**Победитель(и):** {mentions}\nУчастников: {len(entrants)}",
                             color=discord.Color.green(),
                         )
-                        await message.edit(embed=embed, view=view)
+                        await message.edit(view=embed_to_layout(embed), view=view)
                         await db.execute("UPDATE giveaways SET ended=1 WHERE message_id=?", (message_id,))
                         await db.commit()
                         try:
@@ -164,7 +165,7 @@ class Giveaways(commands.Cog):
                             description=f"Приз: **{prize}**\nНикто не участвовал, победителей нет.",
                             color=discord.Color.orange(),
                         )
-                        await message.edit(embed=embed, view=view)
+                        await message.edit(view=embed_to_layout(embed), view=view)
                         await db.execute("UPDATE giveaways SET ended=1 WHERE message_id=?", (message_id,))
                         await db.commit()
                 except (discord.Forbidden, discord.NotFound, discord.HTTPException):
