@@ -214,18 +214,36 @@ class TicketCategoryView(discord.ui.LayoutView):
         ))
 
 
-class CloseTicketButton(discord.ui.View):
+class TicketClaimButton(discord.ui.Button):
+    def __init__(self):
+        super().__init__(label="🙋 Взять тикет", style=discord.ButtonStyle.success, custom_id="fluffy:ticket:claim")
+
+    async def callback(self, interaction: discord.Interaction):
+        if isinstance(self.view, CloseTicketButton):
+            await self.view.claim_button(interaction)
+
+
+class TicketCloseButton(discord.ui.Button):
+    def __init__(self):
+        super().__init__(label="🔒 Закрыть тикет", style=discord.ButtonStyle.danger, custom_id="close_ticket")
+
+    async def callback(self, interaction: discord.Interaction):
+        if isinstance(self.view, CloseTicketButton):
+            await self.view.close_button(interaction)
+
+
+class CloseTicketButton(discord.ui.LayoutView):
     def __init__(self, channel_id: int = 0, creator_id: int = 0):
         super().__init__(timeout=None)
         self.channel_id = channel_id
         self.creator_id = creator_id
+        container = discord.ui.Container()
+        container.add_item(discord.ui.TextDisplay("## Управление тикетом\\nПерсонал может взять обращение в работу или закрыть его."))
+        row = discord.ui.ActionRow(TicketClaimButton(), TicketCloseButton())
+        container.add_item(row)
+        self.add_item(container)
 
-    @discord.ui.button(
-        label="🙋 Взять тикет",
-        style=discord.ButtonStyle.success,
-        custom_id="fluffy:ticket:claim",
-    )
-    async def claim_button(self, button: discord.ui.Button, inter: discord.Interaction):
+    async def claim_button(self, inter: discord.Interaction):
         member = inter.user
         if not is_staff_member(member):
             await inter.response.send_message("❌ Взять тикет может только администрация или модерация.", ephemeral=True)
@@ -272,12 +290,7 @@ class CloseTicketButton(discord.ui.View):
             await inter.channel.send(f"↩️ {member.mention} снял с себя ответственность.")
             await log_event("ticket_unclaim", f"{inter.channel.id}|{member.id}")
 
-    @discord.ui.button(
-        label="🔒 Закрыть тикет",
-        style=discord.ButtonStyle.danger,
-        custom_id="close_ticket",
-    )
-    async def close_button(self, button: discord.ui.Button, inter: discord.Interaction):
+    async def close_button(self, inter: discord.Interaction):
         if self.channel_id and inter.channel.id != self.channel_id:
             await inter.response.send_message("❌ Эта кнопка работает только в этом канале.", ephemeral=True)
             return
