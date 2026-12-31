@@ -42,6 +42,12 @@ class _ContextResponse:
         self.ctx._fluffy_deferred = True
         return None
 
+    async def send_modal(self, modal):
+        interaction = self.ctx.interaction
+        if interaction is None:
+            raise RuntimeError("Модальные окна доступны только при вызове через Discord interaction.")
+        return await interaction.response.send_modal(modal)
+
     async def edit_message(self, *args, **kwargs):
         interaction = self.ctx.interaction
         if interaction is not None:
