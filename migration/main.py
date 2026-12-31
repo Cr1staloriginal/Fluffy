@@ -30,6 +30,7 @@ DEFAULT_EXTENSIONS = (
     "migration.cogs.warns",
     "migration.cogs.automod",
     "migration.cogs.verification",
+    "migration.cogs.antiraid",
 )
 
 async def main() -> None:

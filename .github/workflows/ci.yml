@@ -44,7 +44,7 @@ jobs:
               "migration.cogs.announce", "migration.cogs.reputation",
               "migration.cogs.custom_commands", "migration.cogs.moderation_cases",
               "migration.cogs.warns", "migration.cogs.automod",
-              "migration.cogs.verification",
+              "migration.cogs.verification", "migration.cogs.antiraid",
           ]
           for module in modules:
               importlib.import_module(module)
