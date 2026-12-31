@@ -29,6 +29,7 @@ DEFAULT_EXTENSIONS = (
     "migration.cogs.moderation_cases",
     "migration.cogs.warns",
     "migration.cogs.automod",
+    "migration.cogs.verification",
 )
 
 async def main() -> None:
