@@ -1,11 +1,16 @@
-# utils/colors.py
-import disnake
+"""Цветовая палитра Fluffy для discord.py."""
 
-COLOR_MAIN = 0xb3d1f3   # нежно-голубой
-COLOR_ACCENT = 0xfff7d5 # кремовый
+import discord
 
-def main_color():
-    return disnake.Color(COLOR_MAIN)
+COLOR_MAIN = 0xB3D1F3
+COLOR_ACCENT = 0xFFF7D5
 
-def accent_color():
-    return disnake.Color(COLOR_ACCENT)
+
+def main_color() -> discord.Colour:
+    """Возвращает основной нежно-голубой цвет Fluffy."""
+    return discord.Colour(COLOR_MAIN)
+
+
+def accent_color() -> discord.Colour:
+    """Возвращает дополнительный кремовый цвет Fluffy."""
+    return discord.Colour(COLOR_ACCENT)
