@@ -90,7 +90,7 @@ class SuggestionModal(discord.ui.Modal):
         ]
         super().__init__(title="📝 Новая идея", components=components)
 
-    async def callback(self, inter: discord.ModalInteraction):
+    async def callback(self, inter: discord.Interaction):
         await init_tables()
         text = inter.text_values.get("suggestion_text", "").strip()
         if not text:
@@ -242,7 +242,7 @@ class Suggestions(commands.Cog):
                 message_id=message_id,
             )
 
-    @commands.slash_command(name="идея", description="📝 Предложить идею для сервера")
+    @commands.hybrid_command(name="идея", description="📝 Предложить идею для сервера")
     async def idea(self, inter: discord.Interaction):
         await init_tables()
         await inter.response.send_modal(SuggestionModal())
