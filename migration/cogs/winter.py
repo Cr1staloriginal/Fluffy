@@ -169,8 +169,8 @@ class Winter(commands.Cog):
     async def winter(self, inter):
         pass
 
-    @winter.sub_command(name="join", description="Присоединиться к зимней команде")
-    async def join(self, inter, команда: str = commands.Param(choices=[
+    @winter.command(name="join", description="Присоединиться к зимней команде")
+    async def join(self, inter, команда: str = str = 
         discord.OptionChoice("Ледяные ❄️", "frost"),
         discord.OptionChoice("Огненные 🔥", "flame"),
         discord.OptionChoice("Звёздные 🌌", "stars"),
@@ -194,8 +194,8 @@ class Winter(commands.Cog):
             f"{TEAMS[команда][0]} Ты присоединился к команде **{TEAMS[команда][1]}**!", ephemeral=True)
         await self.refresh(inter.guild.id)
 
-    @winter.sub_command(name="decorate", description="Повесить украшение на общую ёлку")
-    async def decorate(self, inter, украшение: str = commands.Param(choices=[
+    @winter.command(name="decorate", description="Повесить украшение на общую ёлку")
+    async def decorate(self, inter, украшение: str = str = 
         discord.OptionChoice("Шарик 🔴", "bauble"),
         discord.OptionChoice("Гирлянда 💡", "garland"),
         discord.OptionChoice("Звезда ⭐", "star"),
@@ -252,7 +252,7 @@ class Winter(commands.Cog):
         except (discord.NotFound, discord.Forbidden, discord.HTTPException):
             logger.exception("Не удалось обновить панель Fluffy Winter")
 
-    @winter.sub_command(name="panel", description="Опубликовать общую ёлку")
+    @winter.command(name="panel", description="Опубликовать общую ёлку")
     @commands.has_permissions(manage_guild=True)
     async def panel(self, inter):
         if inter.guild is None:
@@ -267,13 +267,13 @@ class Winter(commands.Cog):
                              (message.channel.id, message.id, inter.guild.id))
             await db.commit()
 
-    @winter.sub_command(name="status", description="Состояние общей ёлки")
+    @winter.command(name="status", description="Состояние общей ёлки")
     async def status(self, inter):
         if inter.guild is None:
             return await inter.response.send_message("Команда доступна только на сервере.", ephemeral=True)
         await inter.response.send_message(embed=await make_board(inter.guild.id), ephemeral=True)
 
-    @winter.sub_command(name="profile", description="Личная зимняя статистика")
+    @winter.command(name="profile", description="Личная зимняя статистика")
     async def profile(self, inter):
         if inter.guild is None:
             return await inter.response.send_message("Команда доступна только на сервере.", ephemeral=True)
@@ -287,7 +287,7 @@ class Winter(commands.Cog):
             f"{TEAMS[row[0]][0]} **{TEAMS[row[0]][1]}**\nУкрашений: **{row[2]}** · Очков: **{row[1]}**",
             ephemeral=True)
 
-    @winter.sub_command(name="top", description="Личный рейтинг зимнего события")
+    @winter.command(name="top", description="Личный рейтинг зимнего события")
     async def top(self, inter):
         if inter.guild is None:
             return await inter.response.send_message("Команда доступна только на сервере.", ephemeral=True)
@@ -304,7 +304,7 @@ class Winter(commands.Cog):
         ) or "Пока рейтинга нет."
         await inter.response.send_message(embed=embed)
 
-    @winter.sub_command(name="start", description="Запустить зимнее событие")
+    @winter.command(name="start", description="Запустить зимнее событие")
     @commands.has_permissions(manage_guild=True)
     async def start(self, inter):
         if inter.guild is None:
@@ -325,7 +325,7 @@ class Winter(commands.Cog):
             "🎄 **Fluffy Winter запущен!** Участники выбирают команду через /winter join, "
             "администрация публикует ёлку через /winter panel.", ephemeral=True)
 
-    @winter.sub_command(name="roles", description="Настроить роли зимних наград")
+    @winter.command(name="roles", description="Настроить роли зимних наград")
     @commands.has_permissions(administrator=True)
     async def roles(self, inter, роль_участника: discord.Role, роль_победителя: discord.Role, роль_топа: discord.Role):
         if inter.guild is None:
@@ -344,7 +344,7 @@ class Winter(commands.Cog):
             await db.commit()
         await inter.response.send_message("✅ Роли наград сохранены.", ephemeral=True)
 
-    @winter.sub_command(name="finish", description="Завершить событие и выдать награды")
+    @winter.command(name="finish", description="Завершить событие и выдать награды")
     @commands.has_permissions(administrator=True)
     async def finish(self, inter):
         if inter.guild is None:
