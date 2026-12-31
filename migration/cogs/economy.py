@@ -4,6 +4,7 @@ from typing import Optional
 
 import aiosqlite
 import discord
+from migration.components import embed_to_layout
 from discord.ext import commands
 
 from database import DB_PATH
@@ -154,7 +155,7 @@ class Economy(commands.Cog):
         for name, price, description in items:
             embed.add_field(name=f"{name} — {price} 🪙", value=description, inline=False)
         embed.set_footer(text="Покупка: /купить предмет")
-        await inter.response.send_message(embed=embed, ephemeral=True)
+        await inter.response.send_message(view=embed_to_layout(embed), ephemeral=True)
 
     @commands.hybrid_command(name="купить", description="Купить предмет в магазине")
     async def buy(self, inter: discord.Interaction, предмет: str):
