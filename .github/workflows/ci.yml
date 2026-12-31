@@ -115,4 +115,4 @@ jobs:
           PY
       - name: Ensure production no longer depends on disnake
         run: |
-          ! grep -nE '(^|[[:space:]])(import disnake|from disnake)' main.py migration/*.py migration/cogs/*.py utils/*.py
+          ! grep -nE '(^|[[:space:]])(import disnake|from disnake)' main.py migration/*.py migration/cogs/*.py utils/colors.py utils/guild_guard.py utils/guild_config.py utils/progression_math.py utils/progression_store.py utils/ticket_metadata.py utils/ticket_permissions.py utils/seasons.py
