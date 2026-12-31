@@ -195,14 +195,14 @@ class TicketCategoryView(discord.ui.View):
     def __init__(self):
         super().__init__(timeout=300)
 
-    @discord.ui.string_select(
+    @discord.ui.select(
         placeholder="Выберите категорию обращения",
         min_values=1,
         max_values=1,
         options=[discord.SelectOption(label=category, value=category) for category in TICKET_CATEGORIES],
         custom_id="fluffy:ticket:category",
     )
-    async def select_category(self, select: discord.ui.StringSelect, inter: discord.Interaction):
+    async def select_category(self, inter: discord.Interaction, select: discord.ui.Select):
         await inter.response.send_modal(TicketModal(select.values[0]))
 
 
