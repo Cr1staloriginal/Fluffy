@@ -57,6 +57,33 @@ jobs:
               importlib.import_module(module)
               print("OK:", module)
           PY
+      - name: Load all migrated Discord.py extensions
+        env:
+          DATABASE_PATH: /tmp/fluffy-ci/database.db
+          DISCORD_TOKEN: ci-placeholder-token
+        run: |
+          python - <<'PY'
+          import asyncio
+          import os
+          from migration.main import DEFAULT_EXTENSIONS
+          from migration.bot import FluffyBot
+
+          async def check_extensions():
+              os.environ["FLUFFY_DISCORD_PY_EXTENSIONS"] = ",".join(DEFAULT_EXTENSIONS)
+              bot = FluffyBot()
+              try:
+                  await bot.setup_hook()
+                  loaded = set(bot.extensions)
+                  expected = set(DEFAULT_EXTENSIONS)
+                  missing = expected - loaded
+                  if missing:
+                      raise RuntimeError(f"Extensions not loaded: {sorted(missing)}")
+                  print(f"Loaded {len(loaded)} Discord.py extensions")
+              finally:
+                  await bot.close()
+
+          asyncio.run(check_extensions())
+          PY
       - name: Import legacy bot modules
         env:
           DATABASE_PATH: /tmp/fluffy-ci/database.db
