@@ -82,7 +82,10 @@ jobs:
                   missing = expected - loaded
                   if missing:
                       raise RuntimeError(f"Extensions not loaded: {sorted(missing)}")
-                  print(f"Loaded {len(loaded)} Discord.py extensions")
+                  registered = bot.tree.get_commands()
+                  if not registered:
+                      raise RuntimeError("Discord application command tree is empty")
+                  print(f"Loaded {len(loaded)} Discord.py extensions and {len(registered)} root application commands")
               finally:
                   await bot.close()
 
