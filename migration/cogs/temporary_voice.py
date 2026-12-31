@@ -77,7 +77,7 @@ class VoiceRoomModal(discord.ui.Modal):
             ],
         )
 
-    async def callback(self, interaction: discord.ModalInteraction):
+    async def callback(self, interaction: discord.Interaction):
         value = interaction.text_values.get("value", "")
         await self.cog.apply_modal_action(interaction, self.action, value)
 
@@ -173,7 +173,7 @@ class TemporaryVoiceRooms(commands.Cog):
             await db.commit()
         self.bot.add_view(self.panel_view)
 
-    async def get_controlled_room(self, inter: discord.Interaction | discord.ModalInteraction):
+    async def get_controlled_room(self, inter: discord.Interaction | discord.Interaction):
         member = cast(discord.Member, inter.user)
         guild = cast(discord.Guild, inter.guild)
         if not member.voice or not member.voice.channel:
@@ -221,7 +221,7 @@ class TemporaryVoiceRooms(commands.Cog):
         except Exception:
             logger.exception("Не удалось сохранить лог временной комнаты %s", room.id)
 
-    async def apply_modal_action(self, inter: discord.ModalInteraction, action: str, value: str):
+    async def apply_modal_action(self, inter: discord.Interaction, action: str, value: str):
         room = await self.get_controlled_room(inter)
         if room is None:
             return
