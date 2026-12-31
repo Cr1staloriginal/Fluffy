@@ -206,7 +206,7 @@ class Integrations(commands.Cog):
     async def before_poll(self):
         await self.bot.wait_until_ready()
 
-    @commands.hybrid_command(name="интеграции", description="🔔 Настройка уведомлений YouTube, Twitch и VK")
+    @commands.hybrid_group(name="интеграции", description="🔔 Настройка уведомлений YouTube, Twitch и VK")
     async def integrations(self, inter: discord.Interaction):
         pass
 
