@@ -87,10 +87,10 @@ class HelpCog(commands.Cog):
     async def command_help(
         self,
         inter: discord.Interaction,
-        команда: str = _param(description="Название команды без символа /"),
+        команда: str,
     ):
         name = команда.strip().lstrip("/")
-        command = self.bot.get_slash_command(name)
+        command = self.bot.tree.get_command(name)
         if command is None:
             await inter.response.send_message(
                 f"Команда /{name} не найдена. Открой /команды, чтобы посмотреть список.",
