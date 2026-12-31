@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import aiosqlite
 import discord
-from migration.components import embed_to_layout
+from migration.components import embed_to_container
 from discord.ext import commands
 
 from database import DB_PATH
@@ -127,33 +127,36 @@ async def make_board(guild_id):
     return embed
 
 
-class WinterBoard(discord.ui.View):
-    def __init__(self, cog):
+class WinterDecorationButton(discord.ui.Button):
+    def __init__(self, cog, key: str, label: str, emoji: str, style: discord.ButtonStyle, row: int):
+        super().__init__(label=label, emoji=emoji, style=style, custom_id=f"fluffy_winter:{key}", row=row)
+        self.cog = cog
+        self.key = key
+
+    async def callback(self, interaction: discord.Interaction):
+        await self.cog.apply_decoration(interaction, self.key)
+
+
+class WinterBoard(discord.ui.LayoutView):
+    def __init__(self, cog, embed: discord.Embed | None = None):
         super().__init__(timeout=None)
         self.cog = cog
-
-    async def put(self, inter, key):
-        await self.cog.apply_decoration(inter, key)
-
-    @discord.ui.button(label="Шарик", emoji="🔴", style=discord.ButtonStyle.primary, custom_id="fluffy_winter:bauble", row=0)
-    async def bauble(self, button, inter):
-        await self.put(inter, "bauble")
-
-    @discord.ui.button(label="Гирлянда", emoji="💡", style=discord.ButtonStyle.primary, custom_id="fluffy_winter:garland", row=0)
-    async def garland(self, button, inter):
-        await self.put(inter, "garland")
-
-    @discord.ui.button(label="Звезда", emoji="⭐", style=discord.ButtonStyle.success, custom_id="fluffy_winter:star", row=0)
-    async def star(self, button, inter):
-        await self.put(inter, "star")
-
-    @discord.ui.button(label="Бантик", emoji="🎀", style=discord.ButtonStyle.secondary, custom_id="fluffy_winter:bow", row=1)
-    async def bow(self, button, inter):
-        await self.put(inter, "bow")
-
-    @discord.ui.button(label="Снежинка", emoji="❄️", style=discord.ButtonStyle.secondary, custom_id="fluffy_winter:snowflake", row=1)
-    async def snowflake(self, button, inter):
-        await self.put(inter, "snowflake")
+        container = embed_to_container(embed) if embed is not None else discord.ui.Container()
+        if embed is None:
+            container.add_item(discord.ui.TextDisplay("## 🎄 Fluffy Winter\nВыбери украшение, чтобы помочь команде нарядить общую ёлку."))
+        first_row = discord.ui.ActionRow(
+            WinterDecorationButton(cog, "bauble", "Шарик", "🔴", discord.ButtonStyle.primary, 0),
+            WinterDecorationButton(cog, "garland", "Гирлянда", "💡", discord.ButtonStyle.primary, 0),
+            WinterDecorationButton(cog, "star", "Звезда", "⭐", discord.ButtonStyle.success, 0),
+        )
+        second_row = discord.ui.ActionRow(
+            WinterDecorationButton(cog, "bow", "Бантик", "🎀", discord.ButtonStyle.secondary, 1),
+            WinterDecorationButton(cog, "snowflake", "Снежинка", "❄️", discord.ButtonStyle.secondary, 1),
+        )
+        container.add_item(discord.ui.Separator())
+        container.add_item(first_row)
+        container.add_item(second_row)
+        self.add_item(container)
 
 
 class Winter(commands.Cog):
@@ -239,7 +242,7 @@ class Winter(commands.Cog):
             if channel is None:
                 channel = await self.bot.fetch_channel(event[1])
             message = await channel.fetch_message(event[2])
-            await message.edit(view=embed_to_layout(await make_board(guild_id)), view=self.view)
+            await message.edit(view=WinterBoard(self, await make_board(guild_id)))
         except (discord.NotFound, discord.Forbidden, discord.HTTPException):
             logger.exception("Не удалось обновить панель Fluffy Winter")
 
@@ -251,7 +254,7 @@ class Winter(commands.Cog):
         event = await get_event(inter.guild.id)
         if not event or not event[0]:
             return await inter.response.send_message("Сначала запусти /winter start.", ephemeral=True)
-        await inter.response.send_message(view=embed_to_layout(await make_board(inter.guild.id)), view=self.view)
+        await inter.response.send_message(view=WinterBoard(self, await make_board(inter.guild.id)))
         message = await inter.original_message()
         async with aiosqlite.connect(str(DB_PATH)) as db:
             await db.execute("UPDATE winter_event SET board_channel_id=?,board_message_id=? WHERE guild_id=?",
@@ -293,7 +296,7 @@ class Winter(commands.Cog):
             f"**{i}.** {TEAMS[t][0]} <@{uid}> — **{pts}** очков · {decor} украш."
             for i, (uid, t, pts, decor) in enumerate(rows, 1)
         ) or "Пока рейтинга нет."
-        await inter.response.send_message(view=embed_to_layout(embed))
+        await inter.response.send_message(view=WinterBoard(self, embed))
 
     @winter.command(name="start", description="Запустить зимнее событие")
     @commands.has_permissions(manage_guild=True)
