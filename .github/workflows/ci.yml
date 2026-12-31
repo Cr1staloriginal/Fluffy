@@ -51,7 +51,7 @@ jobs:
               "migration.cogs.economy", "migration.cogs.suggestions",
               "migration.cogs.giveaways", "migration.cogs.music",
               "migration.cogs.integrations", "migration.cogs.temporary_voice", "migration.cogs.winter", "migration.cogs.help_cog", "migration.cogs.server_settings",
-              "migration.cogs.user_commands",
+              "migration.cogs.user_commands", "migration.cogs.logs",
           ]
           for module in modules:
               importlib.import_module(module)

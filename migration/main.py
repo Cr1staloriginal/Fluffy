@@ -47,6 +47,7 @@ DEFAULT_EXTENSIONS = (
     "migration.cogs.help_cog",
     "migration.cogs.server_settings",
     "migration.cogs.user_commands",
+    "migration.cogs.logs",
 )
 
 async def main() -> None:
