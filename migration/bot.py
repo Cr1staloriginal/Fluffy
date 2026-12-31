@@ -1,7 +1,5 @@
 """Production Discord.py-клиент Fluffy с ограничением на Fluffy Town."""
-
-Этот модуль пока не заменяет production main.py: старые cogs используют discord.
-Подключать их к этому клиенту можно только после отдельной миграции каждого cog.
+ 
 """
 from __future__ import annotations
 
