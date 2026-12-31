@@ -290,8 +290,11 @@ class AutoMessages(commands.Cog):
     async def set_interval(
         self,
         inter: discord.Interaction,
-        минуты: int = _param(ge=5, le=1440)
+        минуты: int
     ):
+        if not 5 <= минуты <= 1440:
+            await inter.response.send_message("❌ Интервал должен быть от 5 до 1440 минут.", ephemeral=True)
+            return
         self.interval_minutes = минуты
         await set_setting("auto_message_interval", str(минуты))
         auto_message_loop = cast(tasks.Loop, self.auto_message)
