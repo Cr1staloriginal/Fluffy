@@ -13,6 +13,7 @@ from discord.ext import commands
 
 from config import GUILD_ID
 from utils.guild_guard import is_allowed_guild
+from migration.log_dispatcher import LogDispatcher
 
 logger = logging.getLogger(__name__)
 
@@ -119,6 +120,7 @@ class FluffyBot(commands.Bot):
                 everyone=False, roles=True, users=True, replied_user=False
             ),
         )
+        self.log_dispatcher = LogDispatcher(self)
 
     async def setup_hook(self) -> None:
         """Загружает только явно перечисленные Discord.py-расширения."""
