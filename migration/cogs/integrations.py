@@ -8,6 +8,7 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 
 import discord
+from migration.components import embed_to_layout
 import requests
 from discord.ext import commands, tasks
 
@@ -77,7 +78,7 @@ class Integrations(commands.Cog):
         embed = discord.Embed(title=title[:256], description=details[:3500] or None, url=url, color=main_color())
         embed.set_author(name=platform)
         embed.set_footer(text="Уведомление от Пушистика")
-        await channel.send(embed=embed, allowed_mentions=discord.AllowedMentions.none())
+        await channel.send(view=embed_to_layout(embed), allowed_mentions=discord.AllowedMentions.none())
 
     async def _youtube(self, guild: discord.Guild):
         channel_ids = await self._get_list(guild.id, "integration_youtube_ids")
@@ -283,7 +284,7 @@ class Integrations(commands.Cog):
         embed.add_field(name="Twitch", value=", ".join(twitch) or "Нет каналов", inline=False)
         embed.add_field(name="VK", value=", ".join(vk) or "Нет сообществ", inline=False)
         embed.set_footer(text="Проверка выполняется раз в 5 минут")
-        await inter.response.send_message(embed=embed, ephemeral=True)
+        await inter.response.send_message(view=embed_to_layout(embed), ephemeral=True)
 
     @integrations.command(name="проверить", description="Проверить интеграции сейчас")
     @commands.has_guild_permissions(manage_guild=True)
