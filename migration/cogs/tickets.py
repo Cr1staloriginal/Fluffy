@@ -65,7 +65,7 @@ class TicketModal(discord.ui.Modal):
         ]
         super().__init__(title=f"Тикет: {category}"[:45], components=components)
 
-    async def callback(self, interaction: discord.ModalInteraction):
+    async def callback(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True)
         reason = interaction.text_values.get("ticket_reason", "Не указана").strip()
         guild = interaction.guild
