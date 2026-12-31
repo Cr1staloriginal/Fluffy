@@ -2,6 +2,7 @@ import asyncio
 import logging
 import copy
 import discord
+from migration.components import embed_to_layout
 from discord.ext import commands, tasks
 import time
 import json
@@ -549,7 +550,7 @@ class AntiRaid(commands.Cog):
         embed.add_field(name="Каналы", value=str(len(data["каналы"])), inline=True)
         embed.add_field(name="Роли", value=str(len(data["роли"])), inline=True)
         embed.set_footer(text="Предпросмотр ничего не изменяет на сервере")
-        await inter.edit_original_response(embed=embed)
+        await inter.edit_original_response(view=embed_to_layout(embed))
 
     # ---------- КОМАНДА ДЛЯ СПИСКА БЭКАПОВ ----------
     @commands.hybrid_group(name="список_бэкапов", description="📋 Показать список бэкапов для этого сервера")
@@ -583,7 +584,7 @@ class AntiRaid(commands.Cog):
                 value=f"🕐 {f.split('_')[-1].replace('.json', '')}",
                 inline=False
             )
-        await inter.edit_original_response(embed=embed)
+        await inter.edit_original_response(view=embed_to_layout(embed))
 
     # ---------- НАСТРОЙКА КОНФИГА ----------
     @commands.hybrid_group(name="антирейд", description="🛡️ Настройка анти-рейд системы")
@@ -642,7 +643,7 @@ class AntiRaid(commands.Cog):
                 value=f"Лимит: {cfg['limit']}\nОкно: {cfg['time_window']}с\nНаказание: {punishment_map.get(cfg['punishment'], cfg['punishment'])}",
                 inline=True
             )
-        await inter.response.send_message(embed=embed, ephemeral=True)
+        await inter.response.send_message(view=embed_to_layout(embed), ephemeral=True)
 
     @antiraid.command(
         name="автонаказания",
