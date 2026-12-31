@@ -31,6 +31,10 @@ DEFAULT_EXTENSIONS = (
     "migration.cogs.automod",
     "migration.cogs.verification",
     "migration.cogs.antiraid",
+    "migration.cogs.tickets",
+    "migration.cogs.restore_db",
+    "migration.cogs.progression",
+    "migration.cogs.audit_logs",
 )
 
 async def main() -> None:
