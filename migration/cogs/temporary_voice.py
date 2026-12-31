@@ -67,19 +67,20 @@ class VoiceRoomModal(discord.ui.Modal):
                 "transfer": "Передать владение",
             }[action],
             custom_id=f"fluffy:tempvoice:modal:{action}",
-            components=[
-                discord.ui.TextInput(
-                    label=label,
-                    placeholder=placeholder,
-                    custom_id="value",
-                    required=True,
-                    max_length=100,
-                )
-            ],
+            timeout=300,
         )
+        self.value_input = discord.ui.TextInput(
+            label=label,
+            placeholder=placeholder,
+            custom_id="value",
+            required=True,
+            max_length=100,
+        )
+        self.add_item(self.value_input)
 
-    async def callback(self, interaction: discord.Interaction):
-        value = interaction.text_values.get("value", "")
+    async def on_submit(self, interaction: discord.Interaction):
+        await interaction.response.defer(ephemeral=True, thinking=True)
+        value = self.value_input.value.strip()
         await self.cog.apply_modal_action(interaction, self.action, value)
 
 
