@@ -5,8 +5,6 @@ import discord
 from discord.ext import commands
 
 
-def _param(**kwargs):
-    return None
 
 from utils.colors import main_color
 
