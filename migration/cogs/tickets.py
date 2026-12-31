@@ -152,21 +152,16 @@ class TicketModal(discord.ui.Modal):
             await interaction.edit_original_response(content="❌ Не удалось создать канал тикета. Проверьте права и лимиты Discord.")
             return
 
-        welcome_embed = discord.Embed(
-            title="📩 Ваш тикет создан",
-            description=(
-                f"**Категория:** {self.category}\n"
-                f"**Причина:** {reason or 'Не указана'}\n\n"
-                "Опишите проблему подробнее. Персонал скоро свяжется с вами."
-            ),
-            color=main_color(),
+        ticket_text = (
+            f"## 📩 Ваш тикет создан\n"
+            f"**Категория:** {self.category}\n"
+            f"**Причина:** {reason or 'Не указана'}\n\n"
+            "Опишите проблему подробнее. Персонал скоро свяжется с вами.\n"
+            "**Ответственный:** Не назначен"
         )
-        welcome_embed.add_field(name="Ответственный", value="Не назначен", inline=True)
         try:
             await channel.send(
-                content=author.mention,
-                embed=welcome_embed,
-                view=CloseTicketButton(channel.id, author.id),
+                view=CloseTicketButton(channel.id, author.id, ticket_text=ticket_text, author_mention=author.mention),
                 allowed_mentions=discord.AllowedMentions(users=True, roles=False, everyone=False),
             )
         except discord.HTTPException:
@@ -233,12 +228,14 @@ class TicketCloseButton(discord.ui.Button):
 
 
 class CloseTicketButton(discord.ui.LayoutView):
-    def __init__(self, channel_id: int = 0, creator_id: int = 0):
+    def __init__(self, channel_id: int = 0, creator_id: int = 0, *, ticket_text: str = "## Управление тикетом\\nПерсонал может взять обращение в работу или закрыть его.", author_mention: str = ""):
         super().__init__(timeout=None)
         self.channel_id = channel_id
         self.creator_id = creator_id
         container = discord.ui.Container()
-        container.add_item(discord.ui.TextDisplay("## Управление тикетом\\nПерсонал может взять обращение в работу или закрыть его."))
+        if author_mention:
+            container.add_item(discord.ui.TextDisplay(author_mention))
+        container.add_item(discord.ui.TextDisplay(ticket_text))
         row = discord.ui.ActionRow(TicketClaimButton(), TicketCloseButton())
         container.add_item(row)
         self.add_item(container)
