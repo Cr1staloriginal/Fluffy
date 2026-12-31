@@ -142,6 +142,15 @@ class FluffyBot(commands.Bot):
                 logger.exception("Не удалось загрузить Discord.py-расширение %s", extension)
                 raise
 
+        if os.getenv("FLUFFY_SKIP_COMMAND_SYNC") == "1":
+            logger.info("Синхронизация application-команд пропущена настройкой тестового окружения")
+            return
+
+        guild = discord.Object(id=GUILD_ID)
+        self.tree.copy_global_to(guild=guild)
+        synced = await self.tree.sync(guild=guild)
+        logger.info("Синхронизировано application-команд для Fluffy Town: %d", len(synced))
+
     async def on_ready(self) -> None:
         logger.info("Fluffy Discord.py готов: %s (%s)", self.user, self.user.id if self.user else "?")
         await self.leave_foreign_guilds()
