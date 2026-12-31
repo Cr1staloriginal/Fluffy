@@ -315,7 +315,7 @@ class AntiRaid(commands.Cog):
     # ---------- БЭКАП СЕРВЕРА ----------
     @commands.hybrid_group(name="бэкап", description="📦 Создать бэкап структуры сервера", default_member_permissions=discord.Permissions(administrator=True))
     @commands.has_permissions(administrator=True)
-    async def backup(self, inter: discord.ApplicationCommandInteraction):
+    async def backup(self, inter: discord.Interaction):
         await inter.response.defer(ephemeral=True)
         guild = inter.guild
         if guild is None:
@@ -392,7 +392,7 @@ class AntiRaid(commands.Cog):
     @commands.has_permissions(administrator=True)
     async def restore_backup(
         self,
-        inter: discord.ApplicationCommandInteraction,
+        inter: discord.Interaction,
         имя_файла: str | None = None
     ):
         await inter.response.defer(ephemeral=True)
@@ -495,7 +495,7 @@ class AntiRaid(commands.Cog):
     @commands.has_permissions(administrator=True)
     async def preview_backup(
         self,
-        inter: discord.ApplicationCommandInteraction,
+        inter: discord.Interaction,
         имя_файла: str | None = None,
     ):
         await inter.response.defer(ephemeral=True)
@@ -554,7 +554,7 @@ class AntiRaid(commands.Cog):
     # ---------- КОМАНДА ДЛЯ СПИСКА БЭКАПОВ ----------
     @commands.hybrid_group(name="список_бэкапов", description="📋 Показать список бэкапов для этого сервера")
     @commands.has_permissions(administrator=True)
-    async def list_backups(self, inter: discord.ApplicationCommandInteraction):
+    async def list_backups(self, inter: discord.Interaction):
         await inter.response.defer(ephemeral=True)
         guild = inter.guild
         if guild is None:
@@ -588,7 +588,7 @@ class AntiRaid(commands.Cog):
     # ---------- НАСТРОЙКА КОНФИГА ----------
     @commands.hybrid_group(name="антирейд", description="🛡️ Настройка анти-рейд системы")
     @commands.has_permissions(administrator=True)
-    async def antiraid(self, inter: discord.ApplicationCommandInteraction):
+    async def antiraid(self, inter: discord.Interaction):
         await inter.response.send_message(
             "Выберите подкоманду для настройки анти-рейда.",
             ephemeral=True,
@@ -598,7 +598,7 @@ class AntiRaid(commands.Cog):
     @commands.has_permissions(administrator=True)
     async def set_config(
         self,
-        inter: discord.ApplicationCommandInteraction,
+        inter: discord.Interaction,
         тип: str = str,
         лимит: int = int,
         окно: int = int,
@@ -624,7 +624,7 @@ class AntiRaid(commands.Cog):
 
     @antiraid.command(name="статус", description="Показать текущие настройки анти-рейда")
     @commands.has_permissions(administrator=True)
-    async def show_config(self, inter: discord.ApplicationCommandInteraction):
+    async def show_config(self, inter: discord.Interaction):
         embed = discord.Embed(title="🛡️ Настройки анти-рейда", color=discord.Color.blurple())
         embed.add_field(
             name="Автоматические наказания",
@@ -651,7 +651,7 @@ class AntiRaid(commands.Cog):
     @commands.has_permissions(administrator=True)
     async def set_auto_punish(
         self,
-        inter: discord.ApplicationCommandInteraction,
+        inter: discord.Interaction,
         включить: bool,
         подтвердить: bool = False,
     ):
@@ -691,7 +691,7 @@ class AntiRaid(commands.Cog):
 
     @antiraid.command(name="сброс", description="Сбросить все настройки к значениям по умолчанию")
     @commands.has_permissions(administrator=True)
-    async def reset_config(self, inter: discord.ApplicationCommandInteraction):
+    async def reset_config(self, inter: discord.Interaction):
         self.config = copy.deepcopy(RAID_CONFIG)
         await self.save_config()
         await inter.response.send_message("✅ Настройки анти-рейда сброшены до значений по умолчанию.", ephemeral=True)
