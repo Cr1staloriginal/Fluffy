@@ -462,5 +462,5 @@ class TemporaryVoiceRooms(commands.Cog):
                     logger.info("Владение комнатой %s передано участнику %s.", old_channel.id, next_owner.id)
 
 
-def setup(bot: commands.Bot):
-    bot.add_cog(TemporaryVoiceRooms(bot))
+async def setup(bot: commands.Bot) -> None:
+    await bot.add_cog(TemporaryVoiceRooms(bot))
