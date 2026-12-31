@@ -66,6 +66,7 @@ jobs:
           DATABASE_PATH: /tmp/fluffy-ci/database.db
           DISCORD_TOKEN: ci-placeholder-token
           GUILD_ID: "123456789012345678"
+          FLUFFY_SKIP_COMMAND_SYNC: "1"
         run: |
           python - <<'PY'
           import asyncio
