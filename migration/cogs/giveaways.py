@@ -177,7 +177,7 @@ class Giveaways(commands.Cog):
                             description=f"Приз: **{prize}**\nНикто не участвовал, победителей нет.",
                             color=discord.Color.orange(),
                         )
-                        await message.edit(view=embed_to_layout(embed), view=view)
+                        await message.edit(view=GiveawayView(self, embed))
                         await db.execute("UPDATE giveaways SET ended=1 WHERE message_id=?", (message_id,))
                         await db.commit()
                 except (discord.Forbidden, discord.NotFound, discord.HTTPException):
