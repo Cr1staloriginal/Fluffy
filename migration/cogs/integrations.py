@@ -210,7 +210,7 @@ class Integrations(commands.Cog):
     async def integrations(self, inter: discord.Interaction):
         pass
 
-    @integrations.sub_command(name="канал", description="Выбрать канал для уведомлений интеграций")
+    @integrations.command(name="канал", description="Выбрать канал для уведомлений интеграций")
     @commands.has_guild_permissions(manage_guild=True)
     async def set_channel(self, inter: discord.Interaction, канал: discord.TextChannel):
         if inter.guild is None:
@@ -219,9 +219,9 @@ class Integrations(commands.Cog):
         await set_guild_setting(inter.guild.id, "integration_channel_id", str(канал.id))
         await inter.response.send_message("✅ Уведомления интеграций будут публиковаться в " + канал.mention, ephemeral=True)
 
-    @integrations.sub_command(name="youtube", description="Добавить YouTube channel ID для отслеживания")
+    @integrations.command(name="youtube", description="Добавить YouTube channel ID для отслеживания")
     @commands.has_guild_permissions(manage_guild=True)
-    async def add_youtube(self, inter: discord.Interaction, channel_id: str = commands.Param(max_length=64)):
+    async def add_youtube(self, inter: discord.Interaction, channel_id: str = str):
         if inter.guild is None:
             await inter.response.send_message("Команда доступна только на сервере.", ephemeral=True)
             return
@@ -235,9 +235,9 @@ class Integrations(commands.Cog):
         await self._set_list(inter.guild.id, "integration_youtube_ids", values)
         await inter.response.send_message("✅ YouTube-канал добавлен. Новые публикации будут проверяться каждые 5 минут.", ephemeral=True)
 
-    @integrations.sub_command(name="twitch", description="Добавить Twitch-логин для отслеживания")
+    @integrations.command(name="twitch", description="Добавить Twitch-логин для отслеживания")
     @commands.has_guild_permissions(manage_guild=True)
-    async def add_twitch(self, inter: discord.Interaction, логин: str = commands.Param(max_length=40)):
+    async def add_twitch(self, inter: discord.Interaction, логин: str = str):
         if inter.guild is None:
             await inter.response.send_message("Команда доступна только на сервере.", ephemeral=True)
             return
@@ -251,9 +251,9 @@ class Integrations(commands.Cog):
         await self._set_list(inter.guild.id, "integration_twitch_logins", values)
         await inter.response.send_message("✅ Twitch-канал добавлен. Для работы нужны TWITCH_CLIENT_ID и TWITCH_APP_TOKEN в окружении хостинга.", ephemeral=True)
 
-    @integrations.sub_command(name="vk", description="Добавить ID сообщества VK")
+    @integrations.command(name="vk", description="Добавить ID сообщества VK")
     @commands.has_guild_permissions(manage_guild=True)
-    async def add_vk(self, inter: discord.Interaction, id_сообщества: str = commands.Param(max_length=32)):
+    async def add_vk(self, inter: discord.Interaction, id_сообщества: str = str):
         if inter.guild is None:
             await inter.response.send_message("Команда доступна только на сервере.", ephemeral=True)
             return
@@ -267,7 +267,7 @@ class Integrations(commands.Cog):
         await self._set_list(inter.guild.id, "integration_vk_groups", values)
         await inter.response.send_message("✅ Сообщество VK добавлено. Для работы нужен VK_ACCESS_TOKEN в окружении хостинга.", ephemeral=True)
 
-    @integrations.sub_command(name="список", description="Показать настройки интеграций сервера")
+    @integrations.command(name="список", description="Показать настройки интеграций сервера")
     @commands.has_guild_permissions(manage_guild=True)
     async def list_integrations(self, inter: discord.Interaction):
         if inter.guild is None:
@@ -285,7 +285,7 @@ class Integrations(commands.Cog):
         embed.set_footer(text="Проверка выполняется раз в 5 минут")
         await inter.response.send_message(embed=embed, ephemeral=True)
 
-    @integrations.sub_command(name="проверить", description="Проверить интеграции сейчас")
+    @integrations.command(name="проверить", description="Проверить интеграции сейчас")
     @commands.has_guild_permissions(manage_guild=True)
     async def check_now(self, inter: discord.Interaction):
         if inter.guild is None:
