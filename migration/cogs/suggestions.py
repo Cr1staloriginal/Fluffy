@@ -74,7 +74,7 @@ async def add_or_update_vote(suggestion_id: int, user_id: int, vote: str):
         await db.commit()
 
 async def get_author_name(author_id: int, bot):
-    user = await bot.get_user(author_id)
+    user = bot.get_user(author_id)
     return user.display_name if user else f"User {author_id}"
 
 class SuggestionModal(discord.ui.Modal):
