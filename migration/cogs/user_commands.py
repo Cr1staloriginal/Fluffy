@@ -1,4 +1,5 @@
 import discord
+from migration.components import embed_to_layout
 from discord.ext import commands
 
 
@@ -288,7 +289,7 @@ class UserCommands(commands.Cog):
             color=main_color(),
         )
         embed.set_image(url=user.display_avatar.url)
-        await inter.response.send_message(embed=embed)
+        await inter.response.send_message(view=embed_to_layout(embed))
 
     @info.command(name="сервер", description="📊 Информация о сервере")
     async def server_info(self, inter: discord.Interaction):
@@ -311,7 +312,7 @@ class UserCommands(commands.Cog):
         embed.add_field(name="📅 Создан", value=discord.utils.format_dt(guild.created_at, "R"), inline=True)
         embed.add_field(name="🚀 Уровень буста", value=guild.premium_tier, inline=True)
         embed.add_field(name="🔖 ID", value=guild.id, inline=True)
-        await inter.edit_original_response(embed=embed)
+        await inter.edit_original_response(view=embed_to_layout(embed))
 
     @info.command(name="пользователь", description="👤 Подробная информация о пользователе")
     async def user_info(self, inter: discord.Interaction, member: discord.Member = None):
@@ -347,7 +348,7 @@ class UserCommands(commands.Cog):
         embed.add_field(name="💬 Сообщений", value=messages, inline=True)
         embed.add_field(name="🎤 Голос (мин.)", value=voice, inline=True)
         embed.add_field(name="🍪 Печенек", value=cookies, inline=True)
-        await inter.edit_original_response(embed=embed)
+        await inter.edit_original_response(view=embed_to_layout(embed))
 
     @info.command(name="топ", description="🏆 Топ участников по активности")
     async def leaderboard(self, inter: discord.Interaction,
@@ -388,7 +389,7 @@ class UserCommands(commands.Cog):
             name = user.display_name if user else f"User {user_id}"
             desc.append(f"{i}. **{name}** — {value} {unit}")
         embed.description = "\n".join(desc)
-        await inter.edit_original_response(embed=embed)
+        await inter.edit_original_response(view=embed_to_layout(embed))
 
     @info.command(name="время", description="🕒 Текущее время по Москве")
     async def time(self, inter: discord.Interaction):
@@ -542,7 +543,7 @@ class UserCommands(commands.Cog):
             color=discord.Color.purple()
         )
         embed.set_footer(text="Будущее не определено, доверяйте своему сердцу ❤️")
-        await inter.edit_original_response(embed=embed)
+        await inter.edit_original_response(view=embed_to_layout(embed))
 
     @fun.command(name="посоветовать", description="🎱 Задать вопрос и получить ответ")
     async def advise(self, inter: discord.Interaction, вопрос: str):
@@ -560,7 +561,7 @@ class UserCommands(commands.Cog):
             description=f"**Вопрос:** {вопрос}\n**Ответ:** {answer}",
             color=main_color()
         )
-        await inter.edit_original_response(embed=embed)
+        await inter.edit_original_response(view=embed_to_layout(embed))
 
     # ====================== ГРУППА: ИГРЫ ======================
     @commands.hybrid_group(name="игры", description="🎮 Игры с ботом")
