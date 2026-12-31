@@ -2,7 +2,9 @@
 
 import unittest
 
-from migration.cogs.tickets import CreateTicketView, TicketModal
+from discord import app_commands
+
+from migration.cogs.tickets import CreateTicketView, TicketModal, Tickets
 from migration.cogs.suggestions import SuggestionModal
 from migration.cogs.temporary_voice import VoiceRoomModal
 
@@ -27,6 +29,11 @@ class DiscordPyModalTests(unittest.TestCase):
         view = CreateTicketView()
         self.assertTrue(view.is_persistent())
         self.assertGreater(len(view.children), 0)
+
+    def test_setup_tickets_is_a_native_application_command(self):
+        command = Tickets.setup_tickets
+        self.assertIsInstance(command, app_commands.Command)
+        self.assertEqual(command.name, "setup_tickets")
 
 
 if __name__ == "__main__":

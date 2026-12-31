@@ -2,6 +2,7 @@ import io
 import logging
 
 import discord
+from discord import app_commands
 from discord.ext import commands
 
 from database import log_event
@@ -451,19 +452,87 @@ class Tickets(commands.Cog):
             logger.exception("Не удалось сформировать транскрипт тикета channel=%s", inter.channel.id)
             await inter.edit_original_response(content="❌ Не удалось выгрузить транскрипт. Проверьте доступ бота к истории канала.")
 
-    @commands.hybrid_command(
+    @app_commands.command(
         name="setup_tickets",
         description="Отправить панель создания тикетов в текущий канал",
-        default_member_permissions=discord.Permissions(administrator=True),
     )
-    @commands.has_permissions(administrator=True)
-    async def setup_tickets(self, inter: discord.Interaction):
-        # Сразу подтверждаем slash-взаимодействие, затем редактируем исходный ответ.
-        await inter.response.defer(ephemeral=True, thinking=True)
-        await inter.edit_original_response(
-            content="✅ Панель создания тикетов опубликована.",
-            view=CreateTicketView(),
-        )
+    @app_commands.default_permissions(administrator=True)
+    @app_commands.checks.has_permissions(administrator=True)
+    async def setup_tickets(self, interaction: discord.Interaction):
+        """Публикует постоянную панель тикетов в выбранном канале."""
+        try:
+            if interaction.guild is None or not isinstance(interaction.channel, discord.TextChannel):
+                await interaction.response.send_message(
+                    "❌ Команда доступна только в текстовом канале сервера.",
+                    ephemeral=True,
+                )
+                return
+
+            if not interaction.guild.me or not interaction.guild.me.guild_permissions.send_messages:
+                await interaction.response.send_message(
+                    "❌ У бота нет права отправлять сообщения в этом канале.",
+                    ephemeral=True,
+                )
+                return
+
+            await interaction.response.defer(ephemeral=True, thinking=True)
+            panel_message = await interaction.channel.send(view=CreateTicketView())
+            await interaction.edit_original_response(
+                content=f"✅ Панель создания тикетов опубликована: {panel_message.jump_url}",
+            )
+            logger.info(
+                "Панель тикетов опубликована: guild=%s channel=%s message=%s by=%s",
+                interaction.guild.id,
+                interaction.channel.id,
+                panel_message.id,
+                interaction.user.id,
+            )
+        except discord.Forbidden:
+            logger.exception(
+                "Нет прав для публикации панели тикетов: guild=%s channel=%s",
+                getattr(interaction.guild, "id", None),
+                getattr(interaction.channel, "id", None),
+            )
+            if interaction.response.is_done():
+                await interaction.edit_original_response(
+                    content="❌ Discord отказал в публикации панели. Проверь права бота: «Просмотр канала», «Отправка сообщений», «Встраивание ссылок»."
+                )
+            else:
+                await interaction.response.send_message(
+                    "❌ Discord отказал в публикации панели. Проверь права бота.",
+                    ephemeral=True,
+                )
+        except discord.HTTPException:
+            logger.exception(
+                "Ошибка Discord API при публикации панели тикетов: guild=%s channel=%s",
+                getattr(interaction.guild, "id", None),
+                getattr(interaction.channel, "id", None),
+            )
+            if interaction.response.is_done():
+                await interaction.edit_original_response(
+                    content="❌ Discord API не принял панель тикетов. Подробности записаны в лог бота."
+                )
+            else:
+                await interaction.response.send_message(
+                    "❌ Не удалось опубликовать панель тикетов.",
+                    ephemeral=True,
+                )
+        except Exception:
+            logger.exception(
+                "Непредвиденная ошибка /setup_tickets: guild=%s channel=%s user=%s",
+                getattr(interaction.guild, "id", None),
+                getattr(interaction.channel, "id", None),
+                interaction.user.id,
+            )
+            if interaction.response.is_done():
+                await interaction.edit_original_response(
+                    content="❌ Внутренняя ошибка при создании панели. Проверь лог бота."
+                )
+            else:
+                await interaction.response.send_message(
+                    "❌ Внутренняя ошибка при создании панели. Проверь лог бота.",
+                    ephemeral=True,
+                )
 
 
 
