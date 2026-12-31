@@ -166,7 +166,7 @@ class Music(commands.Cog):
         pass
 
     @music.command(name="плей", description="Добавить трек из YouTube в очередь")
-    async def play(self, inter: discord.Interaction, запрос: str = commands.Param(max_length=500)):
+    async def play(self, inter: discord.Interaction, запрос: str):
         await inter.response.defer(ephemeral=True)
         try:
             guild = inter.guild
