@@ -77,7 +77,7 @@ class ServerSettings(commands.Cog):
     async def settings(self, inter: discord.Interaction):
         pass
 
-    @settings.sub_command(name="показать", description="Показать сохранённые настройки этого сервера")
+    @settings.command(name="показать", description="Показать сохранённые настройки этого сервера")
     @commands.has_guild_permissions(manage_guild=True)
     async def show(self, inter: discord.Interaction):
         if inter.guild is None:
@@ -97,13 +97,13 @@ class ServerSettings(commands.Cog):
                 embed.add_field(name=label, value=value[:900], inline=False)
         await inter.response.send_message(embed=embed, ephemeral=True)
 
-    @settings.sub_command(name="установить", description="Задать настройку для этого сервера")
+    @settings.command(name="установить", description="Задать настройку для этого сервера")
     @commands.has_guild_permissions(manage_guild=True)
     async def set_value(
         self,
         inter: discord.Interaction,
-        ключ: str = _param(choices={label: key for key, label in SETTING_LABELS.items()}),
-        значение: str = _param(description="ID, число, дата или true/false"),
+        ключ: str,
+        значение: str,
     ):
         if inter.guild is None:
             await inter.response.send_message("Эта команда доступна только на сервере.", ephemeral=True)
@@ -120,12 +120,12 @@ class ServerSettings(commands.Cog):
             ephemeral=True,
         )
 
-    @settings.sub_command(name="сбросить", description="Удалить переопределение и вернуться к настройке по умолчанию")
+    @settings.command(name="сбросить", description="Удалить переопределение и вернуться к настройке по умолчанию")
     @commands.has_guild_permissions(manage_guild=True)
     async def reset_value(
         self,
         inter: discord.Interaction,
-        ключ: str = _param(choices={label: key for key, label in SETTING_LABELS.items()}),
+        ключ: str,
     ):
         if inter.guild is None:
             await inter.response.send_message("Эта команда доступна только на сервере.", ephemeral=True)
