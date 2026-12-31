@@ -460,3 +460,8 @@ class Tickets(commands.Cog):
     @commands.has_permissions(administrator=True)
     async def setup_tickets(self, inter: discord.Interaction):
         await inter.response.send_message(view=CreateTicketView())
+
+
+
+async def setup(bot: commands.Bot) -> None:
+    await bot.add_cog(Tickets(bot))
