@@ -27,6 +27,7 @@ DEFAULT_EXTENSIONS = (
     "migration.cogs.reputation",
     "migration.cogs.custom_commands",
     "migration.cogs.moderation_cases",
+    "migration.cogs.warns",
 )
 
 async def main() -> None:

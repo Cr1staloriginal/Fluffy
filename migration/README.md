@@ -19,7 +19,7 @@
 - `migration/cogs/announce.py` — объявление через модальное окно и Components V2.
 - `migration/cogs/reputation.py` — репутация и ограничение выдачи раз в 24 часа.
 - `migration/cogs/custom_commands.py` — создание, вызов, список и удаление пользовательских команд.
-- `migration/cogs/moderation_cases.py` — просмотр истории модерации и отдельного дела.
+- `migration/cogs/moderation_cases.py` — просмотр истории модерации и отдельного дела.\n- `migration/cogs/warns.py` — предупреждения, список варнов, снятие и интерактивные действия модератора.
 
 ## Что ещё обязательно перенести
 
