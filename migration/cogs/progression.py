@@ -65,7 +65,7 @@ class Progression(commands.Cog):
         except Exception:
             logger.exception("Ошибка обновления прогресса участника %s", message.author.id)
 
-    @commands.slash_command(name="профиль", description="🐾 Посмотреть уровень и статистику участника")
+    @commands.hybrid_command(name="профиль", description="🐾 Посмотреть уровень и статистику участника")
     async def profile(
         self,
         inter: discord.Interaction,
@@ -96,7 +96,7 @@ class Progression(commands.Cog):
         embed.set_footer(text="Опыт начисляется не чаще одного раза в минуту.")
         await inter.response.send_message(embed=embed, ephemeral=True)
 
-    @commands.slash_command(name="топ", description="🏆 Рейтинг участников по опыту на сервере")
+    @commands.hybrid_command(name="топ", description="🏆 Рейтинг участников по опыту на сервере")
     async def leaderboard(self, inter: discord.Interaction):
         if inter.guild is None:
             await inter.response.send_message("Команда доступна только на сервере.", ephemeral=True)
@@ -117,7 +117,7 @@ class Progression(commands.Cog):
             embed.description = "\n".join(lines)
         await inter.response.send_message(embed=embed)
 
-    @commands.slash_command(name="достижения", description="🎖️ Посмотреть достижения участника")
+    @commands.hybrid_command(name="достижения", description="🎖️ Посмотреть достижения участника")
     async def achievements(
         self,
         inter: discord.Interaction,
