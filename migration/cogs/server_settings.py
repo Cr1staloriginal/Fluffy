@@ -7,8 +7,6 @@ import discord
 from discord.ext import commands
 
 
-def _param(**kwargs):
-    return None
 
 from database import delete_guild_setting, get_guild_settings, set_guild_setting
 from utils.colors import main_color
