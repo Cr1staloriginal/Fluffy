@@ -62,6 +62,7 @@ jobs:
           DATABASE_PATH: /tmp/fluffy-ci/database.db
           DISCORD_TOKEN: ci-placeholder-token
         run: |
+          mkdir -p /tmp/fluffy-ci
           python - <<'PY'
           import asyncio
           import os
