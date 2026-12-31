@@ -255,7 +255,7 @@ class Winter(commands.Cog):
         if not event or not event[0]:
             return await inter.response.send_message("Сначала запусти /winter start.", ephemeral=True)
         await inter.response.send_message(view=WinterBoard(self, await make_board(inter.guild.id)))
-        message = await inter.original_message()
+        message = await inter.original_response()
         async with aiosqlite.connect(str(DB_PATH)) as db:
             await db.execute("UPDATE winter_event SET board_channel_id=?,board_message_id=? WHERE guild_id=?",
                              (message.channel.id, message.id, inter.guild.id))
