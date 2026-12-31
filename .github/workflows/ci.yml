@@ -37,14 +37,12 @@ jobs:
           python - <<'PY'
           import importlib
           modules = [
-              "migration.bot",
-              "migration.components",
-              "migration.cogs.info",
-              "migration.cogs.welcome",
-              "migration.cogs.activity",
-              "migration.cogs.voice_logs",
-              "migration.cogs.status_rotator",
-              "migration.cogs.say",
+              "migration.bot", "migration.components",
+              "migration.cogs.info", "migration.cogs.welcome",
+              "migration.cogs.activity", "migration.cogs.voice_logs",
+              "migration.cogs.status_rotator", "migration.cogs.say",
+              "migration.cogs.announce", "migration.cogs.reputation",
+              "migration.cogs.custom_commands", "migration.cogs.moderation_cases",
           ]
           for module in modules:
               importlib.import_module(module)
