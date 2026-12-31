@@ -7,6 +7,7 @@ from typing import Any, cast
 
 import aiosqlite
 import discord
+from migration.components import embed_to_layout
 from discord.ext import commands
 
 from database import DB_PATH, log_event
@@ -336,9 +337,9 @@ class TemporaryVoiceRooms(commands.Cog):
                     continue
                 footer = message.embeds[0].footer.text if message.embeds[0].footer else ""
                 if footer == PANEL_MARKER:
-                    await message.edit(embed=embed, view=self.panel_view)
+                    await message.edit(view=embed_to_layout(embed), view=self.panel_view)
                     return
-            await channel.send(embed=embed, view=self.panel_view)
+            await channel.send(view=embed_to_layout(embed), view=self.panel_view)
         except discord.Forbidden:
             logger.warning("Нет прав на чтение истории/отправку панели в канале %s.", channel.id)
         except discord.HTTPException:
