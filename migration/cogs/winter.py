@@ -265,7 +265,7 @@ class Winter(commands.Cog):
     async def status(self, inter):
         if inter.guild is None:
             return await inter.response.send_message("Команда доступна только на сервере.", ephemeral=True)
-        await inter.response.send_message(embed=await make_board(inter.guild.id), ephemeral=True)
+        await inter.response.send_message(view=WinterBoard(self, await make_board(inter.guild.id)), ephemeral=True)
 
     @winter.command(name="profile", description="Личная зимняя статистика")
     async def profile(self, inter):
