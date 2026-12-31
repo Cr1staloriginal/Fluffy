@@ -42,7 +42,9 @@ jobs:
               "migration.cogs.activity", "migration.cogs.voice_logs",
               "migration.cogs.status_rotator", "migration.cogs.say",
               "migration.cogs.announce", "migration.cogs.reputation",
-              "migration.cogs.custom_commands", "migration.cogs.moderation_cases",\n              "migration.cogs.warns",
+              "migration.cogs.custom_commands", "migration.cogs.moderation_cases",
+              "migration.cogs.warns", "migration.cogs.automod",
+              "migration.cogs.verification",
           ]
           for module in modules:
               importlib.import_module(module)
