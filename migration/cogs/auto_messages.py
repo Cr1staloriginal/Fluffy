@@ -1,4 +1,5 @@
 import discord
+from migration.components import embed_to_layout
 from discord.ext import commands, tasks
 import datetime
 import random
@@ -265,7 +266,7 @@ class AutoMessages(commands.Cog):
             value=f"Локальное: `{now_local.strftime('%H:%M')}`\nUTC: `{now_utc.strftime('%H:%M')}`",
             inline=False
         )
-        await inter.response.send_message(embed=embed, ephemeral=True)
+        await inter.response.send_message(view=embed_to_layout(embed), ephemeral=True)
 
     @auto_group.command(name="отправить", description="Отправить автосообщение прямо сейчас (тест)")
     async def send_now(self, inter: discord.Interaction):
