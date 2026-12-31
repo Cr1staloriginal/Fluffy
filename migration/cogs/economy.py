@@ -63,7 +63,7 @@ class Economy(commands.Cog):
         )
         await db.commit()
 
-    @commands.slash_command(name="баланс", description="Показать баланс участника")
+    @commands.hybrid_command(name="баланс", description="Показать баланс участника")
     async def balance(
         self,
         inter: discord.Interaction,
@@ -86,7 +86,7 @@ class Economy(commands.Cog):
             ephemeral=True,
         )
 
-    @commands.slash_command(name="ежедневно", description="Получить ежедневные 100 монет")
+    @commands.hybrid_command(name="ежедневно", description="Получить ежедневные 100 монет")
     async def daily(self, inter: discord.Interaction):
         if inter.guild is None:
             return await inter.response.send_message("Команда доступна только на сервере.", ephemeral=True)
@@ -108,7 +108,7 @@ class Economy(commands.Cog):
             await db.commit()
         await inter.response.send_message(f"🎁 Ежедневная награда: **+{DAILY_REWARD}** 🪙", ephemeral=True)
 
-    @commands.slash_command(name="перевести", description="Перевести монеты участнику сервера")
+    @commands.hybrid_command(name="перевести", description="Перевести монеты участнику сервера")
     async def transfer(
         self,
         inter: discord.Interaction,
@@ -145,7 +145,7 @@ class Economy(commands.Cog):
             await db.commit()
         await inter.response.send_message(f"💸 Переведено **{сумма:,}** 🪙 участнику {участник.mention}.".replace(",", " "), ephemeral=True)
 
-    @commands.slash_command(name="магазин", description="Посмотреть предметы за монеты")
+    @commands.hybrid_command(name="магазин", description="Посмотреть предметы за монеты")
     async def shop(self, inter: discord.Interaction):
         async with aiosqlite.connect(str(DB_PATH)) as db:
             async with db.execute("SELECT name, price, description FROM economy_shop ORDER BY price") as cur:
@@ -156,7 +156,7 @@ class Economy(commands.Cog):
         embed.set_footer(text="Покупка: /купить предмет")
         await inter.response.send_message(embed=embed, ephemeral=True)
 
-    @commands.slash_command(name="купить", description="Купить предмет в магазине")
+    @commands.hybrid_command(name="купить", description="Купить предмет в магазине")
     async def buy(self, inter: discord.Interaction, предмет: str):
         if inter.guild is None:
             return await inter.response.send_message("Команда доступна только на сервере.", ephemeral=True)
@@ -198,7 +198,7 @@ class Economy(commands.Cog):
             await db.commit()
         await inter.response.send_message(f"✅ Куплено: **{name}** за **{price}** 🪙", ephemeral=True)
 
-    @commands.slash_command(name="инвентарь", description="Показать коллекцию предметов")
+    @commands.hybrid_command(name="инвентарь", description="Показать коллекцию предметов")
     async def inventory(
         self,
         inter: discord.Interaction,
