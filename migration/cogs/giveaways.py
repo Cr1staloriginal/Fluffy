@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 import aiosqlite
 import discord
-from migration.components import embed_to_layout
+from migration.components import embed_to_layout, embed_to_container
 from discord.ext import commands, tasks
 
 from database import DB_PATH
@@ -13,12 +13,24 @@ from database import DB_PATH
 logger = logging.getLogger(__name__)
 
 
-class GiveawayView(discord.ui.View):
-    def __init__(self, cog=None):
+class GiveawayJoinButton(discord.ui.Button):
+    async def callback(self, interaction: discord.Interaction):
+        if isinstance(self.view, GiveawayView):
+            await self.view.join(self, interaction)
+
+
+class GiveawayView(discord.ui.LayoutView):
+    def __init__(self, cog=None, embed: discord.Embed | None = None):
         super().__init__(timeout=None)
         self.cog = cog
+        container = embed_to_container(embed) if embed is not None else discord.ui.Container()
+        if embed is None:
+            container.add_item(discord.ui.TextDisplay("## 🎉 Розыгрыш\\nНажми кнопку, чтобы участвовать."))
+        button = GiveawayJoinButton(label="Участвовать", emoji="🎉", style=discord.ButtonStyle.success, custom_id="fluffy:giveaway:join")
+        container.add_item(discord.ui.Separator())
+        container.add_item(discord.ui.ActionRow(button))
+        self.add_item(container)
 
-    @discord.ui.button(label="Участвовать", emoji="🎉", style=discord.ButtonStyle.success, custom_id="fluffy:giveaway:join")
     async def join(self, _button: discord.ui.Button, inter: discord.Interaction):
         if not inter.guild or not inter.message:
             return await inter.response.send_message("Участие доступно только на сервере.", ephemeral=True)
@@ -109,7 +121,7 @@ class Giveaways(commands.Cog):
         )
         embed.set_footer(text="Участие бесплатное. Не отправляй никому пароли или коды.")
         await inter.response.send_message("Создаю розыгрыш…", ephemeral=True)
-        message = await inter.channel.send(view=embed_to_layout(embed), view=GiveawayView(self))
+        message = await inter.channel.send(view=GiveawayView(self, embed))
         async with aiosqlite.connect(str(DB_PATH)) as db:
             await db.execute(
                 """INSERT INTO giveaways(message_id, guild_id, channel_id, prize, ends_at, winners_count)
@@ -152,7 +164,7 @@ class Giveaways(commands.Cog):
                             description=f"**Приз:** {prize}\n**Победитель(и):** {mentions}\nУчастников: {len(entrants)}",
                             color=discord.Color.green(),
                         )
-                        await message.edit(view=embed_to_layout(embed), view=view)
+                        await message.edit(view=GiveawayView(self, embed))
                         await db.execute("UPDATE giveaways SET ended=1 WHERE message_id=?", (message_id,))
                         await db.commit()
                         try:
