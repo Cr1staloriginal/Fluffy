@@ -49,6 +49,7 @@ jobs:
               "migration.cogs.progression", "migration.cogs.audit_logs",
               "migration.cogs.seasonal", "migration.cogs.auto_messages",
               "migration.cogs.economy", "migration.cogs.suggestions",
+              "migration.cogs.giveaways",
           ]
           for module in modules:
               importlib.import_module(module)

@@ -39,6 +39,7 @@ DEFAULT_EXTENSIONS = (
     "migration.cogs.auto_messages",
     "migration.cogs.economy",
     "migration.cogs.suggestions",
+    "migration.cogs.giveaways",
 )
 
 async def main() -> None:
