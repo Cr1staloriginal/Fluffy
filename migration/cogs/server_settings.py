@@ -71,7 +71,7 @@ class ServerSettings(commands.Cog):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
 
-    @commands.hybrid_command(name="настройки", description="⚙️ Настройки Пушистика для этого сервера")
+    @commands.hybrid_group(name="настройки", description="⚙️ Настройки Пушистика для этого сервера")
     async def settings(self, inter: discord.Interaction):
         pass
 
