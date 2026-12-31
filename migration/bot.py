@@ -1,6 +1,6 @@
 """Базовый Discord.py-клиент для поэтапной миграции Fluffy.
 
-Этот модуль пока не заменяет production main.py: старые cogs используют disnake.
+Этот модуль пока не заменяет production main.py: старые cogs используют discord.
 Подключать их к этому клиенту можно только после отдельной миграции каждого cog.
 """
 from __future__ import annotations
