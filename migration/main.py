@@ -1,21 +1,29 @@
-"""Точка входа тестовой Discord.py-версии Fluffy.
-Не заменяет корневой main.py до завершения миграции и тестирования.
-"""
+"""Production-точка запуска Fluffy на discord.py и Components V2."""
+
 from __future__ import annotations
+
 import asyncio
 import logging
 import os
 from pathlib import Path
+
 from dotenv import load_dotenv
-from migration.bot import FluffyBot
+
 from database import init_db
+from migration.bot import FluffyBot
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 load_dotenv(BASE_DIR / ".env")
+
 TOKEN = os.getenv("DISCORD_TOKEN", "").strip()
 LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
-logging.basicConfig(level=LOG_LEVEL, format="%(asctime)s | %(levelname)s | %(name)s | %(message)s")
-logger = logging.getLogger("fluffy.migration")
+
+logging.basicConfig(
+    level=LOG_LEVEL,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+)
+logger = logging.getLogger("fluffy")
+
 
 DEFAULT_EXTENSIONS = (
     "migration.cogs.info",
@@ -50,13 +58,19 @@ DEFAULT_EXTENSIONS = (
     "migration.cogs.logs",
 )
 
+
 async def main() -> None:
+    """Инициализирует базу и запускает production-клиент."""
     if not TOKEN:
         raise RuntimeError("DISCORD_TOKEN не задан в .env или переменных окружения.")
-    if int(os.getenv("GUILD_ID", "0") or 0) <= 0:
+
+    guild_id = int(os.getenv("GUILD_ID", "0") or 0)
+    if guild_id <= 0:
         raise RuntimeError("GUILD_ID не задан или некорректен.")
-    os.environ.setdefault("FLUFFY_DISCORD_PY_EXTENSIONS", ",".join(DEFAULT_EXTENSIONS))
+
+    os.environ["FLUFFY_DISCORD_PY_EXTENSIONS"] = ",".join(DEFAULT_EXTENSIONS)
     await init_db()
+
     bot = FluffyBot()
     try:
         await bot.start(TOKEN)
@@ -64,8 +78,12 @@ async def main() -> None:
         if not bot.is_closed():
             await bot.close()
 
+
 if __name__ == "__main__":
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
         logger.info("Остановка по Ctrl+C")
+    except RuntimeError as exc:
+        logger.error("%s", exc)
+        raise

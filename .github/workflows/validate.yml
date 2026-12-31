@@ -2,7 +2,7 @@ name: Validate Python project
 
 on:
   push:
-    branches: ["main", "fix/fluffy-stability-2026-10"]
+    branches: ["main", "fix/fluffy-stability-2026-10", "rewrite/**"]
   pull_request:
     branches: ["main"]
 
@@ -14,11 +14,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install dependencies
-        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: Install production and archive-validation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install "disnake>=2.11.0"
       - name: Compile all Python files
         run: python -m compileall -q .
-      - name: Import all cogs
+      - name: Import production extensions
+        env:
+          DATABASE_PATH: /tmp/fluffy-ci/database.db
+          DISCORD_TOKEN: ci-placeholder-token
+          GUILD_ID: "123456789012345678"
+        run: |
+          python - <<'PY'
+          import importlib
+          from migration.main import DEFAULT_EXTENSIONS
+          for name in DEFAULT_EXTENSIONS:
+              importlib.import_module(name)
+              print(f"OK: {name}")
+          import main
+          import database
+          import utils.seasons
+          print("OK: production entrypoint and core modules")
+          PY
+      - name: Check legacy archive imports
         run: |
           python - <<'PY'
           import importlib
@@ -26,8 +46,5 @@ jobs:
           for path in sorted(Path("cogs").glob("*.py")):
               if not path.name.startswith("_"):
                   importlib.import_module(f"cogs.{path.stem}")
-                  print(f"OK: {path}")
-          import database
-          import utils.seasons
-          print("OK: core modules")
+          print("Legacy archive imports: OK")
           PY

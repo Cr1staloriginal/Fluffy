@@ -4,6 +4,10 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 
+## ⚙️ Production-версия
+
+Основная точка входа `main.py` запускает **discord.py 2.x**. Активные 30 расширений загружаются из `migration/cogs/` и используют Discord Components V2. Старые модули в `cogs/` оставлены как архив для регрессионной проверки и не загружаются production-ботом. Для установки production-зависимостей используется корневой `requirements.txt`; `disnake` не требуется.
+
 ## 📄 Лицензия
 
 Этот проект доступен под лицензией All Rights Reserved. Подробнее см. в файле [LICENSE](LICENSE).

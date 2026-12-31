@@ -18,17 +18,19 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - name: Install legacy and migration dependencies
+      - name: Install production and legacy regression-test dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-          python -m pip install -r migration/requirements.txt
+          python -m pip install "disnake>=2.11.0"
       - name: Compile Python files
         run: python -m compileall -q .
       - name: Run unit tests
         env:
           DATABASE_PATH: /tmp/fluffy-ci/database.db
-        run: python -m unittest discover -s tests -v
+        run: |
+          mkdir -p /tmp/fluffy-ci
+          python -m unittest discover -s tests -v
       - name: Import migrated Discord.py modules
         env:
           DATABASE_PATH: /tmp/fluffy-ci/database.db
@@ -50,19 +52,22 @@ jobs:
               "migration.cogs.seasonal", "migration.cogs.auto_messages",
               "migration.cogs.economy", "migration.cogs.suggestions",
               "migration.cogs.giveaways", "migration.cogs.music",
-              "migration.cogs.integrations", "migration.cogs.temporary_voice", "migration.cogs.winter", "migration.cogs.help_cog", "migration.cogs.server_settings",
-              "migration.cogs.user_commands", "migration.cogs.logs",
+              "migration.cogs.integrations", "migration.cogs.temporary_voice",
+              "migration.cogs.winter", "migration.cogs.help_cog",
+              "migration.cogs.server_settings", "migration.cogs.user_commands",
+              "migration.cogs.logs",
           ]
           for module in modules:
               importlib.import_module(module)
               print("OK:", module)
           PY
-      - name: Load all migrated Discord.py extensions
+      - name: Load all production Discord.py extensions
         env:
           DATABASE_PATH: /tmp/fluffy-ci/database.db
           DISCORD_TOKEN: ci-placeholder-token
+          GUILD_ID: "123456789012345678"
+          FLUFFY_SKIP_COMMAND_SYNC: "1"
         run: |
-          mkdir -p /tmp/fluffy-ci
           python - <<'PY'
           import asyncio
           import os
@@ -91,7 +96,7 @@ jobs:
 
           asyncio.run(check_extensions())
           PY
-      - name: Import legacy bot modules
+      - name: Verify legacy modules remain importable for regression tests
         env:
           DATABASE_PATH: /tmp/fluffy-ci/database.db
           DISCORD_TOKEN: ci-placeholder-token
@@ -106,8 +111,9 @@ jobs:
               importlib.import_module(module)
               print("OK:", module)
           for path in Path("cogs").glob("*.py"):
-              if path.name.startswith("_"):
-                  continue
-              importlib.import_module("cogs." + path.stem)
-              print("OK:", "cogs." + path.stem)
+              if not path.name.startswith("_"):
+                  importlib.import_module("cogs." + path.stem)
           PY
+      - name: Ensure production no longer depends on disnake
+        run: |
+          ! grep -nE '(^|[[:space:]])(import disnake|from disnake)' main.py migration/*.py migration/cogs/*.py utils/colors.py utils/guild_guard.py utils/guild_config.py utils/progression_math.py utils/progression_store.py utils/ticket_metadata.py utils/ticket_permissions.py utils/seasons.py
